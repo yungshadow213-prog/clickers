@@ -80,7 +80,7 @@ function setDossier(book, isReal) {
   $("cw-dossier-genre").textContent = String(book.genre || "FICTION").toUpperCase();
   const readLink = $("cw-read-book");
   if (isReal && book.id != null) {
-    readLink.href = "./index.html?book=" + encodeURIComponent(book.id);
+    readLink.href = "./book.html?book=" + encodeURIComponent(book.id);
     readLink.innerHTML = "READ PREVIEW <span>↗</span>";
   } else {
     readLink.href = "./store.html";
@@ -300,14 +300,16 @@ async function startThreeWorld() {
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const lerp = (a, b, n) => a + (b - a) * n;
 
-  function coverTexture(index) {
-    const colors = [
-      ["#15242a", "#8d6948", "#dac39a"], ["#302a27", "#a16c51", "#dfc39a"],
-      ["#192b2b", "#586c61", "#c9b58a"], ["#252738", "#5f6579", "#cfb68f"],
-      ["#293328", "#77704f", "#d6c396"], ["#171c25", "#466070", "#d4c1a0"],
-      ["#342c2d", "#9b7665", "#e0c8a6"], ["#1d242a", "#696255", "#cdbb9c"]
-    ];
-    const palette = colors[index % colors.length];
+  const PALETTES = [
+    ["#15242a", "#8d6948", "#dac39a"], ["#302a27", "#a16c51", "#dfc39a"],
+    ["#192b2b", "#586c61", "#c9b58a"], ["#252738", "#5f6579", "#cfb68f"],
+    ["#293328", "#77704f", "#d6c396"], ["#171c25", "#466070", "#d4c1a0"],
+    ["#342c2d", "#9b7665", "#e0c8a6"], ["#1d242a", "#696255", "#cdbb9c"]
+  ];
+  const seeded = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  function newCoverCanvas(index) {
+    const palette = PALETTES[index % PALETTES.length];
     const c = document.createElement("canvas");
     c.width = 320; c.height = 480;
     const ctx = c.getContext("2d");
@@ -318,45 +320,68 @@ async function startThreeWorld() {
     ctx.strokeStyle = palette[2]; ctx.globalAlpha = .34; ctx.lineWidth = 1;
     ctx.strokeRect(18, 18, 284, 444);
     ctx.strokeRect(26, 26, 268, 428);
-    ctx.globalAlpha = .22;
-    for (let i = 0; i < 9; i++) {
-      ctx.beginPath();
-      ctx.ellipse(160, 218, 45 + i * 17, 65 + i * 17, (i % 2 ? .12 : -.12), 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = .8; ctx.fillStyle = palette[2];
-    ctx.beginPath(); ctx.arc(160, 183, 37 + index % 4 * 8, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = .8; ctx.fillStyle = palette[0];
-    ctx.beginPath(); ctx.arc(177, 166, 35 + index % 4 * 8, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = .48; ctx.strokeStyle = palette[2]; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(45, 300); ctx.lineTo(270, 300); ctx.stroke();
     ctx.restore();
     ctx.fillStyle = palette[2]; ctx.textAlign = "center";
-    ctx.font = "500 10px monospace"; ctx.fillText("CLICKERS / ORIGINALS", 160, 58);
-    const titles = ["THE ATLAS", "AFTER THE RAIN", "HOLLOW ROOMS", "A QUIET ORBIT", "THE LAST GARDEN", "DUST & CONSTELLATIONS", "WINTER LETTERS", "THE DEEP ARCHIVE"];
-    ctx.font = "bold 24px Georgia"; ctx.fillText(titles[index % titles.length], 160, 355, 245);
-    ctx.font = "italic 12px Georgia"; ctx.fillText("A STORY IN MOTION", 160, 388);
-    ctx.font = "9px monospace"; ctx.fillText("VOL. " + String(index + 1).padStart(2, "0"), 160, 431);
+    ctx.font = "500 10px monospace"; ctx.fillText("CLICKERS", 160, 58);
+    return { c, ctx, palette };
+  }
+  function finishCover(c, ctx) {
     for (let i = 0; i < 950; i++) {
       ctx.fillStyle = i % 3 ? "rgba(238,222,190,.05)" : "rgba(4,8,10,.12)";
-      const x = Math.random() * 320, y = Math.random() * 480;
-      ctx.fillRect(x, y, Math.random() * 2 + .2, Math.random() * 2 + .2);
+      ctx.fillRect(Math.random() * 320, Math.random() * 480, Math.random() * 2 + .2, Math.random() * 2 + .2);
     }
     const texture = new THREE.CanvasTexture(c);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     return texture;
   }
+  // An unwritten volume: no title, because no published book exists for it.
+  function blankCover(index) {
+    const { c, ctx, palette } = newCoverCanvas(index);
+    ctx.save(); ctx.globalAlpha = .22; ctx.strokeStyle = palette[2];
+    for (let i = 0; i < 7; i++) {
+      ctx.beginPath(); ctx.ellipse(160, 230, 40 + i * 18, 58 + i * 18, (i % 2 ? .12 : -.12), 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.globalAlpha = .5; ctx.strokeStyle = palette[2]; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(110, 400); ctx.lineTo(210, 400); ctx.stroke();
+    return finishCover(c, ctx);
+  }
+  // Typographic stand-in for a real book while its cover image loads (or if it has none).
+  function titleCover(book, index) {
+    const { c, ctx, palette } = newCoverCanvas(index);
+    ctx.fillStyle = palette[2]; ctx.textAlign = "center";
+    ctx.font = "bold 28px Georgia";
+    const words = String(book.title || "").split(/\s+/); const lines = []; let line = "";
+    words.forEach((word) => {
+      const test = line ? line + " " + word : word;
+      if (ctx.measureText(test).width > 232 && line) { lines.push(line); line = word; } else line = test;
+    });
+    if (line) lines.push(line);
+    lines.slice(0, 5).forEach((text, i) => ctx.fillText(text, 160, 190 + i * 36, 240));
+    ctx.font = "italic 13px Georgia";
+    ctx.fillText(String(book.author || "Yung Dharick"), 160, 420, 240);
+    return finishCover(c, ctx);
+  }
 
-  const textures = Array.from({ length: 8 }, (_, index) => coverTexture(index));
-  const pageMaterial = new THREE.MeshStandardMaterial({ color: 0xcbbfa7, roughness: .92, metalness: 0 });
-  const spineMaterials = [
-    new THREE.MeshStandardMaterial({ color: 0x33271f, roughness: .92 }),
-    new THREE.MeshStandardMaterial({ color: 0x253238, roughness: .88 }),
-    new THREE.MeshStandardMaterial({ color: 0x424033, roughness: .91 }),
-    new THREE.MeshStandardMaterial({ color: 0x342e3c, roughness: .9 })
-  ];
-  const bookGeometry = new THREE.BoxGeometry(1, 1.35, .16);
+  const clothColours = [0x33271f, 0x253238, 0x424033, 0x342e3c, 0x2b2f26, 0x3b2a2d];
+  function pageEdgeTexture(rotate) {
+    const c = document.createElement("canvas"); c.width = 128; c.height = 64;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#cfc3a8"; ctx.fillRect(0, 0, 128, 64);
+    for (let x = 0; x < 128; x += 2) {
+      ctx.fillStyle = x % 6 ? "rgba(90,74,52,.16)" : "rgba(255,248,230,.2)";
+      ctx.fillRect(x, 0, 1, 64);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    if (rotate) { t.center.set(.5, .5); t.rotation = Math.PI / 2; }
+    return t;
+  }
+  const pageFace = new THREE.MeshStandardMaterial({ color: 0xcbbfa7, roughness: .92 });
+  const pageForeEdge = new THREE.MeshStandardMaterial({ map: pageEdgeTexture(false), roughness: .95 });
+  const pageTopEdge = new THREE.MeshStandardMaterial({ map: pageEdgeTexture(true), roughness: .95 });
+  const blankTextures = Array.from({ length: 8 }, (_, index) => blankCover(index));
   const books = [];
   const hitTargets = [];
   const bookCount = window.innerWidth < 760 ? (reducedMotion ? 28 : 48) : (reducedMotion ? 48 : 104);
@@ -364,32 +389,25 @@ async function startThreeWorld() {
 
   function createBook(index) {
     const data = state.books.length ? state.books[index % state.books.length] : sceneStudies[index % sceneStudies.length];
-    const cover = textures[index % textures.length];
-    const mats = [
-      pageMaterial,
-      spineMaterials[index % spineMaterials.length],
-      pageMaterial,
-      pageMaterial,
-      new THREE.MeshStandardMaterial({ map: cover, roughness: .84, metalness: .04 }),
-      new THREE.MeshStandardMaterial({ map: cover, roughness: .92, metalness: .01 })
-    ];
-    const geometry = bookGeometry.clone();
-    const mesh = new THREE.Mesh(geometry, mats);
-    mesh.castShadow = false;
+    const w = .86 + seeded(index + 1) * .28;
+    const h = w * (1.28 + seeded(index + 9) * .22);
+    const t = .13 + seeded(index + 17) * .26;
+    const board = .028;
+    const cloth = new THREE.MeshStandardMaterial({ color: clothColours[index % clothColours.length], roughness: .9, metalness: .02 });
+    const front = new THREE.MeshStandardMaterial({ map: blankTextures[index % blankTextures.length], roughness: .8, metalness: .04 });
+    const frontBoard = new THREE.Mesh(new THREE.BoxGeometry(w, h, board), [cloth, cloth, cloth, cloth, front, cloth]);
+    frontBoard.position.z = t / 2 - board / 2;
+    const backBoard = new THREE.Mesh(new THREE.BoxGeometry(w, h, board), cloth);
+    backBoard.position.z = -(t / 2 - board / 2);
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(.06, h, t), cloth);
+    spine.position.x = -w / 2 + .03;
+    const block = new THREE.Mesh(
+      new THREE.BoxGeometry(w - .1, h - .07, t - board * 2),
+      [pageForeEdge, cloth, pageTopEdge, pageTopEdge, pageFace, pageFace]
+    );
+    block.position.x = .03;
     const group = new THREE.Group();
-    group.add(mesh);
-    const trim = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.PlaneGeometry(.91, 1.27)),
-      new THREE.LineBasicMaterial({ color: 0xd5bc8b, transparent: true, opacity: .22 })
-    );
-    trim.position.z = .083;
-    group.add(trim);
-    const spineBand = new THREE.Mesh(
-      new THREE.BoxGeometry(.075, 1.25, .17),
-      new THREE.MeshStandardMaterial({ color: spineMaterials[index % spineMaterials.length].color, roughness: .9 })
-    );
-    spineBand.position.x = -.47;
-    group.add(spineBand);
+    group.add(frontBoard, backBoard, spine, block);
     const scale = random(.48, 1.12);
     group.scale.setScalar(scale);
     group.userData = {
@@ -402,17 +420,40 @@ async function startThreeWorld() {
       spin: random(.18, .75),
       tilt: random(-.5, .5),
       focused: false,
-      rootMesh: mesh
+      frontMaterial: front
     };
     group.traverse((child) => {
-      if (child.isMesh || child.isLineSegments) {
-        child.userData.bookRoot = group;
-        if (child.isMesh) hitTargets.push(child);
-      }
+      if (child.isMesh) { child.userData.bookRoot = group; hitTargets.push(child); }
     });
     scene.add(group);
     books.push(group);
     return group;
+  }
+
+  // Real catalogue covers: typographic stand-in first, then the published cover image.
+  const coverCache = new Map();
+  const coverLoader = new THREE.TextureLoader();
+  coverLoader.setCrossOrigin("anonymous");
+  function coverFor(book) {
+    const key = String(book.id);
+    if (coverCache.has(key)) return coverCache.get(key);
+    const entry = { texture: titleCover(book, coverCache.size) };
+    coverCache.set(key, entry);
+    const url = String(book.cover || "").trim();
+    if (url && !/^(?:data:|javascript:|\/\/)/i.test(url)) {
+      coverLoader.load(url, (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        entry.texture = texture;
+        books.forEach((group) => {
+          if (String(group.userData.payload?.id) === key) {
+            group.userData.frontMaterial.map = texture;
+            group.userData.frontMaterial.needsUpdate = true;
+          }
+        });
+      }, undefined, () => {});
+    }
+    return entry;
   }
 
   for (let i = 0; i < bookCount; i++) createBook(i);
@@ -480,6 +521,35 @@ async function startThreeWorld() {
     loosePages.push(page);
   }
 
+  const intro = { active: false, t: 0, skipping: false, btn: null };
+  function endIntro() {
+    if (!intro.active) return;
+    intro.active = false;
+    camera.up.set(0, 1, 0);
+    camera.fov = 48;
+    camera.updateProjectionMatrix();
+    camera.position.copy(cameraHome);
+    state.speedBurst = 1;
+    hero.classList.remove("is-intro");
+    intro.btn?.remove();
+    try { sessionStorage.setItem("clickers-intro", "1"); } catch (error) { /* storage unavailable */ }
+  }
+  function startIntro() {
+    let seen = false;
+    try { seen = sessionStorage.getItem("clickers-intro") === "1"; } catch (error) { /* ignore */ }
+    if (reducedMotion || seen || location.hash) return;
+    intro.active = true;
+    hero.classList.add("is-intro");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cw-skip-intro";
+    btn.innerHTML = "SKIP INTRO <span>→</span>";
+    btn.addEventListener("click", () => { intro.skipping = true; });
+    hero.appendChild(btn);
+    intro.btn = btn;
+    window.addEventListener("keydown", (event) => { if (event.key === "Escape") intro.skipping = true; });
+  }
+
   let chamber = null;
   let chamberRing = null;
   let hovered = null;
@@ -510,17 +580,7 @@ async function startThreeWorld() {
     group.userData.payload = data;
     const isReal = data.id != null && !String(data.id).startsWith("world-");
     setDossier(data, isReal);
-    if (isReal && data.cover) {
-      const textureLoader = new THREE.TextureLoader();
-      textureLoader.setCrossOrigin("anonymous");
-      textureLoader.load(data.cover, (texture) => {
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        const front = group.userData.rootMesh.material[4];
-        front.map = texture;
-        front.needsUpdate = true;
-      }, undefined, () => {});
-    }
+    endIntro();
   }
 
   canvas.addEventListener("pointermove", (event) => {
@@ -682,6 +742,9 @@ async function startThreeWorld() {
       books.forEach((group, index) => {
         const book = catalogue[index % catalogue.length];
         group.userData.payload = { ...book, world: worldTypeForGenre(book.genre) };
+        const front = group.userData.frontMaterial;
+        front.map = coverFor(book).texture;
+        front.needsUpdate = true;
       });
     },
     openStudy(study) {
@@ -723,10 +786,24 @@ async function startThreeWorld() {
     lastTime = now;
     if (!state.paused) elapsed += dt * state.speed * state.speedBurst;
     const t = elapsed;
-    camera.position.x = lerp(camera.position.x, cameraTarget.x + cameraPointer.x * (state.mode === "chamber" ? .5 : .85), .035);
-    camera.position.y = lerp(camera.position.y, cameraTarget.y - cameraPointer.y * .55, .035);
-    camera.position.z = lerp(camera.position.z, cameraTarget.z, .025);
-    camera.lookAt(0, 0, 0);
+    if (intro.active) {
+      intro.t += dt / 5.2 * (intro.skipping ? 8 : 1);
+      const k = Math.min(1, intro.t);
+      const e = 1 - Math.pow(1 - k, 3.4);
+      camera.position.set(lerp(4.5, 0, e), lerp(-2.6, 0, e), lerp(68, cameraHome.z, e));
+      camera.fov = lerp(82, 48, e);
+      camera.updateProjectionMatrix();
+      const roll = (1 - e) * .5;
+      camera.up.set(Math.sin(roll), Math.cos(roll), 0);
+      state.speedBurst = 1 + (1 - e) * 3.2;
+      camera.lookAt(0, 0, 0);
+      if (intro.t >= 1) endIntro();
+    } else {
+      camera.position.x = lerp(camera.position.x, cameraTarget.x + cameraPointer.x * (state.mode === "chamber" ? .5 : .85), .035);
+      camera.position.y = lerp(camera.position.y, cameraTarget.y - cameraPointer.y * .55, .035);
+      camera.position.z = lerp(camera.position.z, cameraTarget.z, .025);
+      camera.lookAt(0, 0, 0);
+    }
     vortex.rotation.z = t * .018;
     starsFar.rotation.z = t * .001;
     starsNear.rotation.z = -t * .004;
@@ -769,6 +846,10 @@ async function startThreeWorld() {
       book.rotation.x = Math.sin(t * data.spin + data.phase) * .25 + data.tilt;
       book.rotation.y = Math.cos(t * data.spin * .7 + data.phase) * .3 + Math.sin(angle) * .28;
       book.rotation.z += (data.spin * .003) * (index % 2 ? 1 : -1);
+      if (book === hovered) {
+        book.rotation.x = lerp(book.rotation.x, 0, .3);
+        book.rotation.y = lerp(book.rotation.y, -.3, .3);
+      }
     });
 
     loosePages.forEach((page) => {
@@ -786,6 +867,7 @@ async function startThreeWorld() {
     if (chamberRing) chamberRing.rotation.z = Math.sin(t * .12) * .08;
     composer.render();
   }
+  startIntro();
   requestAnimationFrame(animate);
   window.addEventListener("pagehide", () => cancelAnimationFrame(state.raf), { once: true });
 }
