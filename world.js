@@ -158,6 +158,7 @@ async function loadCatalogue() {
     }
   }
   state.books = books;
+  window.__CLICKERS_WORLD__?.setCatalogue?.(books);
   renderCatalogue(books);
   if (window.dispatchEvent) window.dispatchEvent(new CustomEvent("clickers:catalogue-ready", { detail: { count: books.length } }));
 }
@@ -499,8 +500,10 @@ async function startThreeWorld() {
     if (state.selected && state.selected !== group) state.selected.userData.focused = false;
     state.selected = group;
     group.userData.focused = true;
-    const data = group.userData.payload || WORLD_STUDIES.cosmic;
-    const isReal = Boolean(state.books.length && data.id != null && !String(data.id).startsWith("world-"));
+    const rawData = group.userData.payload || WORLD_STUDIES.cosmic;
+    const data = { ...rawData, world: rawData.world || worldTypeForGenre(rawData.genre) };
+    group.userData.payload = data;
+    const isReal = data.id != null && !String(data.id).startsWith("world-");
     setDossier(data, isReal);
     if (isReal && data.cover) {
       const textureLoader = new THREE.TextureLoader();
@@ -643,7 +646,7 @@ async function startThreeWorld() {
     }
     scene.add(chamber);
     scene.fog = new THREE.FogExp2(type === "fantasy" ? "#0b1213" : type === "mystery" ? "#080e13" : type === "romance" ? "#120e0e" : "#07101a", .012);
-    cameraTarget.set(0, 0, 24);
+    cameraTarget.set(0, 0, 20);
   }
 
   function enterWorld(type) {
@@ -669,6 +672,13 @@ async function startThreeWorld() {
   }
 
   window.__CLICKERS_WORLD__ = {
+    setCatalogue(catalogue) {
+      if (!Array.isArray(catalogue) || !catalogue.length) return;
+      books.forEach((group, index) => {
+        const book = catalogue[index % catalogue.length];
+        group.userData.payload = { ...book, world: worldTypeForGenre(book.genre) };
+      });
+    },
     openStudy(study) {
       const group = state.selected || books.find((item) => item.userData.payload?.id === study.id) || books[Math.floor(Math.random() * books.length)];
       if (group) {
@@ -722,8 +732,8 @@ async function startThreeWorld() {
       const data = book.userData;
       const active = data.focused || (state.mode === "chamber" && book === state.selected);
       if (active) {
-        const targetScale = state.mode === "chamber" ? 2.5 : 2.12;
-        const targetZ = state.mode === "chamber" ? 0 : 4.5;
+        const targetScale = state.mode === "chamber" ? 0.001 : 2.12;
+        const targetZ = state.mode === "chamber" ? -1 : 4.5;
         book.position.x = lerp(book.position.x, 0, .055);
         book.position.y = lerp(book.position.y, 0, .055);
         book.position.z = lerp(book.position.z, targetZ, .055);
