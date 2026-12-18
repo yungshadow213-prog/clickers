@@ -753,7 +753,7 @@ async function startThreeWorld() {
   const tmpV = new THREE.Vector3();
   const libLights = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffc98a, 150, 42, 1.5); l.visible = false; scene.add(l); return l; });
   const savedLights = { key: keyLight.intensity, cool: coolLight.intensity, rim: rimLight.intensity };
-  const setVortexVisible = (v) => [vortex, starsFar, starsNear, starsMid, ...loosePages].forEach((o) => { o.visible = v; });
+  const setVortexVisible = (v) => [vortex, starsFar, starsNear, starsMid, ...loosePages, ...books].forEach((o) => { o.visible = v; });
 
   async function ensureLibrary() {
     if (library) return library;

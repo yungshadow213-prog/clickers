@@ -74,11 +74,13 @@ export function buildLibrary(THREE, { mobile = false, random = (a, b) => a + Mat
 
   // The rose window at the far end.
   const rose = new THREE.Group();
-  rose.add(new THREE.Mesh(new THREE.CircleGeometry(8.6, 64), glow(0xe9d6a8, .5)));
-  rose.add(new THREE.Mesh(new THREE.TorusGeometry(8.6, .28, 8, 80), brass));
-  for (let i = 0; i < 12; i++) {
-    const spoke = new THREE.Mesh(new THREE.BoxGeometry(.12, 8.6, .12), brass);
-    spoke.geometry.translate(0, 4.3, 0); spoke.rotation.z = i / 12 * Math.PI * 2; rose.add(spoke);
+  const roseGlow = new THREE.Mesh(new THREE.CircleGeometry(8.6, 64), glow(0xe9d6a8, .42));
+  roseGlow.position.z = -.4; rose.add(roseGlow);
+  rose.add(new THREE.Mesh(new THREE.TorusGeometry(8.6, .4, 10, 80), brass));
+  rose.add(new THREE.Mesh(new THREE.TorusGeometry(4.6, .3, 10, 64), brass));
+  for (let i = 0; i < 8; i++) {
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(.3, 8.6, .3), brass);
+    spoke.geometry.translate(0, 4.3, 0); spoke.rotation.z = i / 8 * Math.PI * 2; rose.add(spoke);
   }
   rose.position.set(0, TOP * .62, -L - 9); root.add(rose);
 

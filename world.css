@@ -251,13 +251,13 @@ body.clickers-world .toast{z-index:150}
  .cw-primary-action,.cw-world-card,.cw-book-card,.cw-cursor{transition:none!important}.cw-primary-action:hover,.cw-world-card:hover,.cw-book-card:hover{transform:none}
 }
 /* Cinematic entrance: skip control */
-.clickers-world .cw-skip-intro{position:absolute;right:clamp(1rem,4vw,3rem);bottom:clamp(1rem,4vw,2.5rem);z-index:6;padding:.85rem 1.2rem;border:1px solid rgba(214,177,125,.5);background:rgba(5,7,10,.55);backdrop-filter:blur(6px);color:#e3c9a2;font:500 11px/1 ui-monospace,monospace;letter-spacing:.16em;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.clickers-world .cw-skip-intro{position:absolute;right:clamp(1rem,4vw,3rem);top:4.6rem;z-index:6;padding:.85rem 1.2rem;border:1px solid rgba(214,177,125,.5);background:rgba(5,7,10,.55);backdrop-filter:blur(6px);color:#e3c9a2;font:500 11px/1 ui-monospace,monospace;letter-spacing:.16em;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
 .clickers-world .cw-skip-intro:hover{background:rgba(214,177,125,.16);border-color:#d6b17d}
 .clickers-world .cw-skip-intro:active{transform:scale(.97)}
 .clickers-world .cw-skip-intro:focus-visible{outline:2px solid #d6b17d;outline-offset:3px}
 
 /* The Living Library */
-.clickers-world .cw-enter-library,.clickers-world .cw-lib-leave{position:absolute;left:clamp(1rem,4vw,3rem);bottom:clamp(1rem,4vw,2.5rem);z-index:6;padding:.85rem 1.2rem;border:1px solid rgba(214,177,125,.5);background:rgba(5,7,10,.55);backdrop-filter:blur(6px);color:#e3c9a2;font:500 11px/1 ui-monospace,monospace;letter-spacing:.16em;cursor:pointer;transition:background .2s,border-color .2s,opacity .3s,transform .2s}
+.clickers-world .cw-enter-library,.clickers-world .cw-lib-leave{position:absolute;left:clamp(1rem,4vw,3rem);bottom:5.2rem;z-index:6;padding:.85rem 1.2rem;border:1px solid rgba(214,177,125,.5);background:rgba(5,7,10,.55);backdrop-filter:blur(6px);color:#e3c9a2;font:500 11px/1 ui-monospace,monospace;letter-spacing:.16em;cursor:pointer;transition:background .2s,border-color .2s,opacity .3s,transform .2s}
 .clickers-world .cw-enter-library:hover,.clickers-world .cw-lib-leave:hover{background:rgba(214,177,125,.16);border-color:#d6b17d}
 .clickers-world .cw-enter-library:active,.clickers-world .cw-lib-leave:active{transform:scale(.97)}
 .clickers-world .cw-enter-library:focus-visible,.clickers-world .cw-lib-leave:focus-visible{outline:2px solid #d6b17d;outline-offset:3px}
