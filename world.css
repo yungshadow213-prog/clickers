@@ -68,7 +68,7 @@ body.clickers-world :focus-visible{outline:2px solid var(--cw-brass-light);outli
 .cw-dossier-actions button{border:0;background:transparent;padding:0;color:#dfc394;font:8px var(--cw-mono);letter-spacing:.1em;cursor:pointer}.cw-dossier-actions button span{margin-left:7px;font-size:13px}
 .cw-dossier-actions a{color:#a6a49f;font:8px var(--cw-mono);letter-spacing:.1em}.cw-dossier-actions a span{margin-left:6px;color:var(--cw-brass)}
 .cw-hero.is-chamber .cw-hero-copy,.cw-hero.is-chamber .cw-orbit-caption,.cw-hero.is-chamber .cw-scroll-cue{opacity:0;pointer-events:none}
-.cw-hero.is-chamber .cw-book-dossier{opacity:1;visibility:visible;transform:none}
+.cw-hero.is-chamber .cw-book-dossier{opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(18px,15px,0)}
 .cw-intro,.cw-world-lab,.cw-catalogue,.cw-extensions{position:relative;padding:44px clamp(25px,8.2vw,134px) 100px;background:#090d12}
 .cw-section-index{display:flex;justify-content:space-between;gap:20px;padding-bottom:15px;border-bottom:1px solid var(--cw-rule);color:#7e8285;font:8px var(--cw-mono);letter-spacing:.14em}
 .cw-intro-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:7vw;align-items:end;padding:83px 0 69px}
