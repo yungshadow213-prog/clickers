@@ -757,7 +757,7 @@ async function startThreeWorld() {
 
   async function ensureLibrary() {
     if (library) return library;
-    const mod = await import("./library.js");
+    const mod = await import("./library.js?v=20261218");
     library = mod.buildLibrary(THREE, { mobile: window.innerWidth < 760, random });
     library.root.visible = false;
     scene.add(library.root);
