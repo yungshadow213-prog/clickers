@@ -123,7 +123,9 @@ function renderCatalogue(books, query = "") {
     return;
   }
   grid.innerHTML = filtered.slice(0, 9).map((book) => {
-    const cover = /^https?:\/\//i.test(String(book.cover || "")) ? '<img src="' + escapeHTML(book.cover) + '" alt="Cover of ' + escapeHTML(book.title) + '" loading="lazy">' :
+    const coverPath = String(book.cover || "").trim();
+    const safeCover = /^https?:\/\//i.test(coverPath) || (coverPath && !/^(?:data:|javascript:|\/\/)/i.test(coverPath)) ? coverPath : "";
+    const cover = safeCover ? '<img src="' + escapeHTML(safeCover) + '" alt="Cover of ' + escapeHTML(book.title) + '" loading="lazy">' :
       '<div class="cw-cover-fallback"><small>CLICKERS ORIGINAL</small><strong>' + escapeHTML(book.title) + '</strong><small>BY ' + escapeHTML(book.author || "Yung Dharick") + '</small></div>';
     return '<article class="cw-book-card"><div class="cw-book-cover">' + cover + '</div><div class="cw-book-info"><small>' + escapeHTML(book.genre || "FICTION") + ' / ' + escapeHTML(book.author || "YUNG DHARICK") + '</small><h3>' + escapeHTML(book.title) + '</h3><p>' + escapeHTML(book.description || "Open the book and discover what is inside.") + '</p><a href="./book.html?book=' + encodeURIComponent(book.id) + '">INSPECT THIS BOOK <span>↗</span></a></div></article>';
   }).join("");
@@ -177,7 +179,10 @@ $("cw-pause")?.addEventListener("click", () => {
   $("cw-scene-state").textContent = state.paused ? "CURRENT PAUSED" : "CURRENT RUNNING";
   hero.classList.toggle("is-paused", state.paused);
 });
-$("cw-close-book")?.addEventListener("click", closeDossier);
+$("cw-close-book")?.addEventListener("click", () => {
+  if (hero.classList.contains("is-chamber")) returnToVortex();
+  else closeDossier();
+});
 $("cw-enter-world")?.addEventListener("click", () => enterChamber(state.selected?.userData.payload?.world || "cosmic"));
 $("cw-return-vortex")?.addEventListener("click", returnToVortex);
 document.querySelectorAll("[data-world]").forEach((button) => {
@@ -691,6 +696,7 @@ async function startThreeWorld() {
     enterChamber: enterWorld,
     returnToVortex: returnWorld
   };
+  window.__CLICKERS_WORLD__.setCatalogue(state.books);
 
   function resize() {
     const width = hero.clientWidth;
