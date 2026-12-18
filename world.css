@@ -255,3 +255,19 @@ body.clickers-world .toast{z-index:150}
 .clickers-world .cw-skip-intro:hover{background:rgba(214,177,125,.16);border-color:#d6b17d}
 .clickers-world .cw-skip-intro:active{transform:scale(.97)}
 .clickers-world .cw-skip-intro:focus-visible{outline:2px solid #d6b17d;outline-offset:3px}
+
+/* The Living Library */
+.clickers-world .cw-enter-library,.clickers-world .cw-lib-leave{position:absolute;left:clamp(1rem,4vw,3rem);bottom:clamp(1rem,4vw,2.5rem);z-index:6;padding:.85rem 1.2rem;border:1px solid rgba(214,177,125,.5);background:rgba(5,7,10,.55);backdrop-filter:blur(6px);color:#e3c9a2;font:500 11px/1 ui-monospace,monospace;letter-spacing:.16em;cursor:pointer;transition:background .2s,border-color .2s,opacity .3s,transform .2s}
+.clickers-world .cw-enter-library:hover,.clickers-world .cw-lib-leave:hover{background:rgba(214,177,125,.16);border-color:#d6b17d}
+.clickers-world .cw-enter-library:active,.clickers-world .cw-lib-leave:active{transform:scale(.97)}
+.clickers-world .cw-enter-library:focus-visible,.clickers-world .cw-lib-leave:focus-visible{outline:2px solid #d6b17d;outline-offset:3px}
+.cw-hero.is-library .cw-enter-library,.cw-hero.is-chamber .cw-enter-library,.cw-hero.is-intro .cw-enter-library{opacity:0;visibility:hidden;pointer-events:none}
+.cw-hero.is-library .cw-hero-copy,.cw-hero.is-library .cw-orbit-caption,.cw-hero.is-library .cw-scroll-cue{opacity:0;pointer-events:none}
+.cw-hero.is-library #cw-universe{touch-action:none;cursor:grab}
+.cw-lib-ui{display:none}
+.cw-hero.is-library .cw-lib-ui{display:block}
+.cw-lib-hint{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);z-index:5;margin:0;max-width:90%;text-align:center;color:rgba(227,201,162,.7);font:500 10px/1.5 ui-monospace,monospace;letter-spacing:.14em;pointer-events:none}
+.cw-lib-pad{display:none;position:absolute;right:1rem;bottom:4rem;z-index:6;flex-direction:column;gap:.6rem}
+.cw-lib-pad button{width:3.4rem;height:3.4rem;border:1px solid rgba(214,177,125,.5);background:rgba(5,7,10,.6);color:#e3c9a2;font-size:1rem;touch-action:none;-webkit-user-select:none;user-select:none}
+.cw-lib-pad button:active{background:rgba(214,177,125,.25)}
+@media (hover:none),(max-width:900px){.cw-hero.is-library .cw-lib-pad{display:flex}.cw-lib-hint{bottom:5.2rem}}

@@ -383,11 +383,13 @@ async function startThreeWorld() {
   const pageTopEdge = new THREE.MeshStandardMaterial({ map: pageEdgeTexture(true), roughness: .95 });
   const blankTextures = Array.from({ length: 8 }, (_, index) => blankCover(index));
   const books = [];
+  const pedestalBooks = [];
+  const libTargets = [];
   const hitTargets = [];
   const bookCount = window.innerWidth < 760 ? (reducedMotion ? 28 : 48) : (reducedMotion ? 48 : 104);
   const sceneStudies = Object.values(WORLD_STUDIES);
 
-  function createBook(index) {
+  function makeBookGroup(index) {
     const data = state.books.length ? state.books[index % state.books.length] : sceneStudies[index % sceneStudies.length];
     const w = .86 + seeded(index + 1) * .28;
     const h = w * (1.28 + seeded(index + 9) * .22);
@@ -422,6 +424,10 @@ async function startThreeWorld() {
       focused: false,
       frontMaterial: front
     };
+    return group;
+  }
+  function createBook(index) {
+    const group = makeBookGroup(index);
     group.traverse((child) => {
       if (child.isMesh) { child.userData.bookRoot = group; hitTargets.push(child); }
     });
@@ -445,7 +451,7 @@ async function startThreeWorld() {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
         entry.texture = texture;
-        books.forEach((group) => {
+        [...books, ...pedestalBooks].forEach((group) => {
           if (String(group.userData.payload?.id) === key) {
             group.userData.frontMaterial.map = texture;
             group.userData.frontMaterial.needsUpdate = true;
@@ -566,8 +572,9 @@ async function startThreeWorld() {
     pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointerNdc.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointerNdc, camera);
-    const hits = raycaster.intersectObjects(hitTargets, false);
-    return hits.length ? hits[0].object.userData.bookRoot : null;
+    const hits = raycaster.intersectObjects(state.mode === "library" ? libTargets : hitTargets, false);
+    const hit = hits.find((h) => h.object.userData.bookRoot?.visible !== false);
+    return hit ? hit.object.userData.bookRoot : null;
   }
 
   function selectGroup(group) {
@@ -584,7 +591,7 @@ async function startThreeWorld() {
   }
 
   canvas.addEventListener("pointermove", (event) => {
-    if (!finePointer || state.mode === "chamber") return;
+    if (!finePointer || state.mode === "chamber" || state.mode === "library") return;
     const rect = canvas.getBoundingClientRect();
     state.pointer.nx = ((event.clientX - rect.left) / rect.width - .5) * 2;
     state.pointer.ny = ((event.clientY - rect.top) / rect.height - .5) * 2;
@@ -603,7 +610,7 @@ async function startThreeWorld() {
     cameraPointer.set(0, 0);
   });
   canvas.addEventListener("click", (event) => {
-    if (state.mode === "chamber") return;
+    if (state.mode === "chamber" || state.mode === "library") return;
     const target = hitBook(event) || hovered;
     if (target) selectGroup(target);
   });
@@ -715,6 +722,7 @@ async function startThreeWorld() {
   }
 
   function enterWorld(type) {
+    if (state.mode === "library") { state.fromLibrary = true; restoreVortexScene(); }
     state.mode = "chamber";
     const book = state.selected;
     if (book) {
@@ -734,7 +742,188 @@ async function startThreeWorld() {
     cameraTarget.copy(cameraHome);
     $("cw-scene-state").textContent = state.paused ? "CURRENT PAUSED" : "CURRENT RUNNING";
     hero.classList.remove("is-chamber");
+    if (state.fromLibrary) { state.fromLibrary = false; enterLibrary(); }
   }
+
+  // ---- The Living Library: a walkable nave built in library.js, loaded on demand ----
+  let library = null;
+  let libHover = null;
+  const walk = { x: 6, z: 6, yaw: 0, pitch: 0, keys: new Set(), fwd: 0, drag: null, bob: 0 };
+  walk.x = 0;
+  const tmpV = new THREE.Vector3();
+  const libLights = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffc98a, 150, 42, 1.5); l.visible = false; scene.add(l); return l; });
+  const savedLights = { key: keyLight.intensity, cool: coolLight.intensity, rim: rimLight.intensity };
+  const setVortexVisible = (v) => [vortex, starsFar, starsNear, starsMid, ...loosePages].forEach((o) => { o.visible = v; });
+
+  async function ensureLibrary() {
+    if (library) return library;
+    const mod = await import("./library.js");
+    library = mod.buildLibrary(THREE, { mobile: window.innerWidth < 760, random });
+    library.root.visible = false;
+    scene.add(library.root);
+    library.slots.forEach((slot, i) => {
+      const g = makeBookGroup(i);
+      g.scale.setScalar(1.15);
+      g.position.set(slot.x, slot.y, slot.z);
+      g.userData.base = { y: slot.y, rotY: -slot.side * .4, scale: 1.15 };
+      g.rotation.x = -.3;
+      g.traverse((child) => { if (child.isMesh) { child.userData.bookRoot = g; libTargets.push(child); } });
+      g.visible = false;
+      library.root.add(g);
+      pedestalBooks.push(g);
+    });
+    assignPedestals();
+    return library;
+  }
+
+  // Real catalogue books go on the lecterns; until any exist, the four world studies do.
+  function assignPedestals() {
+    if (!library) return;
+    const real = state.books.length > 0;
+    const count = Math.min(real ? state.books.length : sceneStudies.length, pedestalBooks.length);
+    pedestalBooks.forEach((g, i) => {
+      g.visible = i < count;
+      if (i >= count) return;
+      const front = g.userData.frontMaterial;
+      if (real) {
+        const b = state.books[i];
+        g.userData.payload = { ...b, world: worldTypeForGenre(b.genre) };
+        front.map = coverFor(b).texture;
+      } else {
+        g.userData.payload = sceneStudies[i];
+        front.map = blankTextures[i % blankTextures.length];
+      }
+      front.needsUpdate = true;
+    });
+  }
+
+  async function enterLibrary() {
+    endIntro();
+    try { await ensureLibrary(); } catch (error) { console.warn("The library could not be built.", error); return; }
+    closeDossier();
+    state.mode = "library";
+    setVortexVisible(false);
+    library.root.visible = true;
+    scene.background.set("#0b0806");
+    scene.fog = new THREE.FogExp2(0x0b0806, .017);
+    keyLight.intensity = coolLight.intensity = rimLight.intensity = 0;
+    libLights.forEach((l) => { l.visible = true; });
+    camera.fov = 66;
+    camera.updateProjectionMatrix();
+    camera.rotation.order = "YXZ";
+    hero.classList.remove("is-chamber");
+    hero.classList.add("is-library");
+    $("cw-scene-state").textContent = "THE LIVING LIBRARY";
+  }
+
+  function restoreVortexScene() {
+    if (library) library.root.visible = false;
+    libLights.forEach((l) => { l.visible = false; });
+    setVortexVisible(true);
+    keyLight.intensity = savedLights.key; coolLight.intensity = savedLights.cool; rimLight.intensity = savedLights.rim;
+    scene.background.set("#05070a");
+    scene.fog = new THREE.FogExp2("#05070a", .0085);
+    camera.fov = 48;
+    camera.updateProjectionMatrix();
+    camera.rotation.order = "XYZ";
+    camera.up.set(0, 1, 0);
+    hero.classList.remove("is-library");
+    libHover = null;
+    walk.keys.clear(); walk.fwd = 0; walk.drag = null;
+  }
+
+  function leaveLibrary() {
+    restoreVortexScene();
+    state.mode = "vortex";
+    closeDossier();
+    cameraTarget.copy(cameraHome);
+    $("cw-scene-state").textContent = state.paused ? "CURRENT PAUSED" : "CURRENT RUNNING";
+  }
+
+  function updateLibrary(dt, t) {
+    const k = walk.keys;
+    const f = clamp((k.has("w") || k.has("arrowup") ? 1 : 0) - (k.has("s") || k.has("arrowdown") ? 1 : 0) + walk.fwd, -1, 1);
+    const s = (k.has("d") ? 1 : 0) - (k.has("a") ? 1 : 0);
+    if (k.has("arrowleft")) walk.yaw += 1.6 * dt;
+    if (k.has("arrowright")) walk.yaw -= 1.6 * dt;
+    const speed = k.has("shift") ? 8 : 4.2;
+    const sin = Math.sin(walk.yaw), cos = Math.cos(walk.yaw);
+    walk.x += (-sin * f + cos * s) * speed * dt;
+    walk.z += (-cos * f - sin * s) * speed * dt;
+    tmpV.set(walk.x, 0, walk.z);
+    library.constrain(tmpV);
+    walk.x = tmpV.x; walk.z = tmpV.z;
+    walk.bob += dt * (f || s ? 9 : 0);
+    camera.position.set(walk.x, 1.75 + (reducedMotion ? 0 : Math.sin(walk.bob) * .035), walk.z);
+    camera.rotation.set(walk.pitch, walk.yaw, 0);
+    libLights[0].position.set(walk.x + 2, 9, walk.z - 5);
+    libLights[1].position.set(walk.x - 2, 9, walk.z - 26);
+    libLights[2].position.set(walk.x, 7, walk.z + 6);
+    library.update(t);
+    pedestalBooks.forEach((g, i) => {
+      if (!g.visible) return;
+      const b = g.userData.base, hot = g === libHover;
+      g.position.y = b.y + Math.sin(t * .8 + i) * .05 + (hot ? .12 : 0);
+      g.scale.setScalar(lerp(g.scale.x, b.scale * (hot ? 1.18 : 1), .12));
+      g.rotation.y = lerp(g.rotation.y, hot ? b.rotY * .3 : b.rotY + Math.sin(t * .3 + i) * .12, .1);
+    });
+    composer.render();
+  }
+
+  window.addEventListener("keydown", (event) => {
+    if (state.mode !== "library" || event.target.closest?.("input,textarea")) return;
+    const key = event.key.toLowerCase();
+    if (key === "escape") { leaveLibrary(); return; }
+    walk.keys.add(key);
+    if (key.startsWith("arrow") || key === " ") event.preventDefault();
+  });
+  window.addEventListener("keyup", (event) => walk.keys.delete(event.key.toLowerCase()));
+  window.addEventListener("blur", () => walk.keys.clear());
+  canvas.addEventListener("wheel", (event) => {
+    if (state.mode !== "library") return;
+    event.preventDefault();
+    const d = clamp(event.deltaY * .01, -2, 2);
+    walk.x += -Math.sin(walk.yaw) * d; walk.z += -Math.cos(walk.yaw) * d;
+  }, { passive: false });
+  canvas.addEventListener("pointerdown", (event) => {
+    if (state.mode !== "library") return;
+    walk.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: 0 };
+    canvas.setPointerCapture?.(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (state.mode !== "library") return;
+    const d = walk.drag;
+    if (d && d.id === event.pointerId) {
+      const dx = event.clientX - d.x, dy = event.clientY - d.y;
+      d.x = event.clientX; d.y = event.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
+      walk.yaw -= dx * .0042;
+      walk.pitch = clamp(walk.pitch - dy * .0035, -1.1, 1.1);
+      return;
+    }
+    libHover = hitBook(event);
+    canvas.style.cursor = libHover ? "pointer" : "grab";
+  });
+  canvas.addEventListener("pointerup", (event) => {
+    if (state.mode !== "library") return;
+    const d = walk.drag;
+    walk.drag = null;
+    if (d && d.moved < 8) { const hit = hitBook(event); if (hit) selectGroup(hit); }
+  });
+
+  const enterBtn = document.createElement("button");
+  enterBtn.type = "button"; enterBtn.className = "cw-enter-library"; enterBtn.innerHTML = "ENTER THE LIBRARY <span>↗</span>";
+  enterBtn.addEventListener("click", enterLibrary);
+  hero.appendChild(enterBtn);
+  const libUI = document.createElement("div");
+  libUI.className = "cw-lib-ui";
+  libUI.innerHTML = '<button type="button" class="cw-lib-leave">LEAVE THE LIBRARY <span>↑</span></button><p class="cw-lib-hint">DRAG TO LOOK · W A S D OR ARROWS TO WALK · SCROLL TO MOVE · CLICK A BOOK</p><div class="cw-lib-pad"><button type="button" data-dir="1" aria-label="Walk forward">▲</button><button type="button" data-dir="-1" aria-label="Walk back">▼</button></div>';
+  hero.appendChild(libUI);
+  libUI.querySelector(".cw-lib-leave").addEventListener("click", leaveLibrary);
+  libUI.querySelectorAll(".cw-lib-pad button").forEach((button) => {
+    const dir = Number(button.dataset.dir);
+    button.addEventListener("pointerdown", (event) => { event.preventDefault(); walk.fwd = dir; });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((name) => button.addEventListener(name, () => { walk.fwd = 0; }));
+  });
 
   window.__CLICKERS_WORLD__ = {
     setCatalogue(catalogue) {
@@ -746,6 +935,7 @@ async function startThreeWorld() {
         front.map = coverFor(book).texture;
         front.needsUpdate = true;
       });
+      assignPedestals();
     },
     openStudy(study) {
       const group = state.selected || books.find((item) => item.userData.payload?.id === study.id) || books[Math.floor(Math.random() * books.length)];
@@ -786,6 +976,7 @@ async function startThreeWorld() {
     lastTime = now;
     if (!state.paused) elapsed += dt * state.speed * state.speedBurst;
     const t = elapsed;
+    if (state.mode === "library" && library) { updateLibrary(dt, t); return; }
     if (intro.active) {
       intro.t += dt / 5.2 * (intro.skipping ? 8 : 1);
       const k = Math.min(1, intro.t);
