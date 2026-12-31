@@ -436,7 +436,7 @@ function init(){
  window.addEventListener("clickers:private-shelf-hover",e=>{const b=findBook(e.detail?.id);updateCurrentCard(b||currentBook())});
  window.addEventListener("clickers:private-shelf-open",e=>{const b=findBook(e.detail?.id);if(b)bookToReader(b)});
  window.addEventListener("clickers:chapter-rendered",e=>{if(readerSource==="published"){onReaderChapterRendered(e.detail?.book,e.detail?.chapterIndex);openReadingControls()}});
- window.addEventListener("clickers:progress-updated",()=>{renderPrivateShelf();renderContinue();renderLibrary();renderProof()});
+ window.addEventListener("clickers:progress-updated",()=>{renderPrivateShelf();renderContinue();renderLibrary();renderLists();renderProof();updateStreakModal()});
  window.addEventListener("clickers:reader-closed",resetReader);
  window.addEventListener("clickers:saved-updated",()=>{renderPrivateShelf();renderContinue();renderLibrary();renderLists();renderProof()});
  window.addEventListener("storage",e=>{if([PROGRESS_KEY,SAVED_KEY,PINS_KEY,HIGHLIGHTS_KEY,NOTES_KEY,DAYS_KEY].includes(e.key)){renderPrivateShelf();renderContinue();renderLibrary();renderLists();renderProof();updateStreakModal()}});
