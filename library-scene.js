@@ -62,7 +62,8 @@ if(canvas){
   const width=.43+((index%3)*.035),height=1.26+((index*31)%4)*.07,depth=.23;
   const coverTexture=makeCover(book,index),spineTexture=makeSpine(book,index);
   const frontMat=new THREE.MeshStandardMaterial({map:coverTexture,roughness:.88,metalness:0});
-  const coverUrl=book.cover||book.cover_path;
+  const rawCover=String(book.cover||book.cover_path||"").trim();
+  const coverUrl=rawCover&&!/^(?:data:|javascript:|\/\/)/i.test(rawCover)?rawCover:"";
   if(coverUrl){try{const loader=new THREE.TextureLoader();loader.setCrossOrigin("anonymous");loader.load(new URL(coverUrl,window.location.href).href,loaded=>{loaded.colorSpace=THREE.SRGBColorSpace;loaded.anisotropy=8;frontMat.map=loaded;frontMat.needsUpdate=true},undefined,()=>{})}catch{}}
   const spineMat=new THREE.MeshStandardMaterial({map:spineTexture,roughness:.78,metalness:.12});
   const mats=[pageMat,spineMat,pageMat,pageMat,frontMat,new THREE.MeshStandardMaterial({color:0xD5C4A8,roughness:.94})];
