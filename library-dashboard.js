@@ -122,7 +122,7 @@ function openInspection(id){
  front.style.setProperty("--cover-a",c[0]);front.style.setProperty("--cover-b",c[1]);
  const cover=b.cover||b.cover_path||"";
  front.innerHTML=cover?'<img src="'+esc(cover)+'" alt="Cover of '+esc(b.title)+'">':'<small>'+esc(b.coverLabel||"CLICKERS EDITION")+'</small><strong>'+esc(b.title)+'</strong><small>'+esc(b.author||"")+'</small>';
- back.innerHTML='<strong>ABOUT THIS BOOK</strong><span>'+esc(b.synopsis||b.description||"A story waiting to be discovered.")+'</span><small>'+esc(b.genre||"FICTION")+" · "+Number(b.pages||200)+" PAGES</small>';
+ back.innerHTML='<strong>ABOUT THIS BOOK</strong><span>'+esc(b.synopsis||b.description||"A story waiting to be discovered.")+'</span><small>'+esc(b.genre||"FICTION")+' · '+Number(b.pages||200)+' PAGES</small>';
  spine.textContent=b.title;
  const isSaved=[...savedIds(),...savedDashboard()].map(String).includes(String(b.id));
  $("cl-inspection-save").textContent=isSaved?"♥ Saved":"♡ Save to list";
