@@ -134,9 +134,20 @@ function renderLists(){
   return '<article class="library-book-card"><button class="library-card-cover" type="button" data-open-book="'+esc(b.id)+'">'+coverHtml(b)+'</button><div class="library-card-meta"><span>'+esc(b.genre||"FICTION")+'</span><span>'+(pinned?"ON PRIVATE SHELF":"SAVED")+'</span></div><h3>'+esc(b.title)+'</h3><p>By '+esc(b.author||"Clickers author")+'</p><div class="library-card-progress"><span style="width:'+pct+'%"></span></div><div class="library-card-actions"><button type="button" data-open-book="'+esc(b.id)+'">Open book →</button><button type="button" '+(listTab==="Private Shelf"?'data-pin-book="'+esc(b.id)+'"':'data-list-remove="'+esc(b.id)+'"')+'>'+(listTab==="Private Shelf"?"Unpin":"Remove")+'</button></div></article>';
  }).join(""):'<div class="library-empty"><strong>'+(listTab==="Private Shelf"?"Your private shelf is empty.":"No saved books yet.")+'</strong><p>Pin or save a title from any shelf to keep it close.</p></div>';
 }
+function updateActivitySummary(){
+ const today=localDateKey(),minutes=Number(readJSON(DAILY_KEY,{})[today])||0,goal=Number(readJSON(GOAL_KEY,30))||30;
+ const streak=streakMetrics().current,highlights=getHighlights().length,completed=completedCount();
+ if($("highlight-total"))$("highlight-total").textContent=highlights;
+ if($("activity-streak-count"))$("activity-streak-count").textContent=streak;
+ if($("activity-books-count"))$("activity-books-count").textContent=completed;
+ if($("activity-highlights-count"))$("activity-highlights-count").textContent=highlights;
+ if($("activity-minutes-count"))$("activity-minutes-count").textContent=minutes;
+ if($("activity-goal-count"))$("activity-goal-count").textContent=goal;
+ if($("activity-minutes-fill"))$("activity-minutes-fill").style.width=Math.min(100,minutes/goal*100)+"%";
+}
 function renderProof(){
  const saved=new Set([...savedIds().map(String),...pins()]);
- $("saved-total").textContent=saved.size;
+ $("saved-total").textContent=saved.size;updateActivitySummary();
 }
 function bookCard(book,kind){
  const pct=percentRead(book),p=bookProgress(book),isPinned=pins().includes(String(book.id)),status=readStatus(book);
@@ -319,7 +330,7 @@ function updateStreakModal(){
  $("completed-books").textContent=completedCount();$("annual-goal-value").textContent=annual;$("completed-year").textContent=new Date().getFullYear();$("annual-goal").value=annual;
  const dayNames=["M","T","W","T","F","S","S"],week=$("week-circles"),monday=new Date();monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
  week.innerHTML=dayNames.map((d,i)=>{const date=new Date(monday);date.setDate(monday.getDate()+i);const key=localDateKey(date);return '<span class="'+(metrics.dates.includes(key)?"done":"")+'" title="'+key+'">'+d+'</span>'}).join("");
- $("streak-open").setAttribute("aria-label",metrics.current+" day reading streak");
+ $("streak-open").setAttribute("aria-label",metrics.current+" day reading streak");updateActivitySummary();
 }
 function openModal(id){const modal=$(id);modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
 function closeModal(id){const modal=$(id);modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow=""}
