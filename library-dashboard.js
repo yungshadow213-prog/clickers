@@ -27,10 +27,14 @@ const HIGHLIGHTS_KEY="clickers-highlights-v1",NOTES_KEY="clickers-reader-notes-v
 const DAILY_KEY="clickers-reading-minutes-by-day-v1",GOAL_KEY="clickers-daily-reading-goal-v1",ANNUAL_KEY="clickers-annual-book-goal-v1",COMPLETED_KEY="clickers-books-completed-v1";
 let activeBook=null,activeChapter=0,readerSource="custom",activeSelection=null,controlsTimer=0,sessionTimer=0;
 let selectedGenre="Classics",libraryStatus="All Books",libraryView="grid",listTab="Private Shelf",searchQuery="",hoveredBook=null,readingStartedAt=0;
+let readerFontSize=Math.max(16,Math.min(30,Number(readJSON("clickers-reader-font-size-v1",20))||20));
+let readerTheme=["paper","warm","ink"].includes(readJSON("clickers-reader-theme-v1","warm"))?readJSON("clickers-reader-theme-v1","warm"):"warm";
 const themePalettes=[
  ["#78866F","#3B5748"],["#A27E69","#50423B"],["#687E84","#354B53"],["#94745E","#523A34"],["#8C8A71","#4F5141"],["#7C6F86","#40384E"]
 ];
 const allBooks=()=>[...publishedBooks,...SEED_BOOKS];
+const localDateKey=(date=new Date())=>{const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d;};
+const chapterPercent=book=>{const p=bookProgress(book),ix=Number(p.chapterIndex)||0;return Math.max(0,Math.min(100,Number(p.chapterProgress?.[ix]??p.percent)||0));};
 const findBook=id=>allBooks().find(b=>String(b.id)===String(id));
 const progressMap=()=>readJSON(PROGRESS_KEY,{});
 const savedIds=()=>Array.isArray(readJSON(SAVED_KEY,[]))?readJSON(SAVED_KEY,[]):[];
@@ -74,12 +78,12 @@ function ratingText(book){
  return raw>0?"★ "+raw.toFixed(1):"NOT RATED";
 }
 function percentRead(book){
- const p=bookProgress(book),chapters=Math.max(1,(book.chapters||[]).length);
- if(p.chapterProgress&&p.chapterProgress[p.chapterIndex]!=null)return Math.max(0,Math.min(100,Number(p.chapterProgress[p.chapterIndex])||0));
+ const p=bookProgress(book),count=Math.max(1,(book.chapters||[]).length);
+ if(p.chapterIndex!=null){const ix=Math.max(0,Math.min(count-1,Number(p.chapterIndex)||0));return Math.max(0,Math.min(100,Math.round(((ix+chapterPercent(book)/100)/count)*100)))}
  if(p.percent!=null)return Math.max(0,Math.min(100,Number(p.percent)||0));
- return p.chapterIndex!=null&&p.lastRead?Math.round(Math.min(94,(Number(p.chapterIndex)+.12)/chapters*100)):0;
+ return 0;
 }
-function isFinished(book){const p=bookProgress(book);return p.finished===true||p.status==="Finished"||percentRead(book)>=100}
+function isFinished(book){const p=bookProgress(book),last=Math.max(0,(book.chapters||[]).length-1);return p.finished===true||p.status==="Finished"||(Number(p.chapterIndex)>=last&&chapterPercent(book)>=100)}
 function readStatus(book){
  const p=bookProgress(book);
  if(isFinished(book))return "Finished";
@@ -106,10 +110,10 @@ function updateCurrentCard(book){
  $("current-mini-cover").innerHTML=coverHtml(book);
  $("current-book-title").textContent=book.title;
  $("current-book-author").textContent=book.author||"Clickers author";
- const p=bookProgress(book),pct=percentRead(book);
+ const p=bookProgress(book),pct=percentRead(book),chapterPct=chapterPercent(book);
  $("current-book-chapter").textContent=p.chapterTitle||(p.chapterIndex!=null?"Chapter "+(Number(p.chapterIndex)+1):"On your private shelf");
  $("current-progress").style.width=pct+"%";
- $("current-progress-label").textContent=pct?pct+"% of this chapter":"Ready when you are";
+ $("current-progress-label").textContent=pct?pct+"% of this book":(chapterPct?"Chapter "+(Number(p.chapterIndex||0)+1)+" · "+chapterPct+"%":"Ready when you are");
  $("currently-reading-card").classList.add("is-active");
 }
 function renderLists(){
@@ -132,9 +136,20 @@ function renderLists(){
   return '<article class="library-book-card"><button class="library-card-cover" type="button" data-open-book="'+esc(b.id)+'">'+coverHtml(b)+'</button><div class="library-card-meta"><span>'+esc(b.genre||"FICTION")+'</span><span>'+(pinned?"ON PRIVATE SHELF":"SAVED")+'</span></div><h3>'+esc(b.title)+'</h3><p>By '+esc(b.author||"Clickers author")+'</p><div class="library-card-progress"><span style="width:'+pct+'%"></span></div><div class="library-card-actions"><button type="button" data-open-book="'+esc(b.id)+'">Open book →</button><button type="button" '+(listTab==="Private Shelf"?'data-pin-book="'+esc(b.id)+'"':'data-list-remove="'+esc(b.id)+'"')+'>'+(listTab==="Private Shelf"?"Unpin":"Remove")+'</button></div></article>';
  }).join(""):'<div class="library-empty"><strong>'+(listTab==="Private Shelf"?"Your private shelf is empty.":"No saved books yet.")+'</strong><p>Pin or save a title from any shelf to keep it close.</p></div>';
 }
+function updateActivitySummary(){
+ const today=localDateKey(),minutes=Number(readJSON(DAILY_KEY,{})[today])||0,goal=Number(readJSON(GOAL_KEY,30))||30;
+ const streak=streakMetrics().current,highlights=getHighlights().length,completed=completedCount();
+ if($("highlight-total"))$("highlight-total").textContent=highlights;
+ if($("activity-streak-count"))$("activity-streak-count").textContent=streak;
+ if($("activity-books-count"))$("activity-books-count").textContent=completed;
+ if($("activity-highlights-count"))$("activity-highlights-count").textContent=highlights;
+ if($("activity-minutes-count"))$("activity-minutes-count").textContent=minutes;
+ if($("activity-goal-count"))$("activity-goal-count").textContent=goal;
+ if($("activity-minutes-fill"))$("activity-minutes-fill").style.width=Math.min(100,minutes/goal*100)+"%";
+}
 function renderProof(){
  const saved=new Set([...savedIds().map(String),...pins()]);
- $("saved-total").textContent=saved.size;
+ $("saved-total").textContent=saved.size;updateActivitySummary();
 }
 function bookCard(book,kind){
  const pct=percentRead(book),p=bookProgress(book),isPinned=pins().includes(String(book.id)),status=readStatus(book);
@@ -232,9 +247,26 @@ function bookToReader(book){
  activeBook=book;readerSource="custom";activeChapter=Math.max(0,Math.min(Number(bookProgress(book).chapterIndex)||0,(book.chapters||[]).length-1));
  openCustomReader(); 
 }
+function applyReaderTheme(theme=readerTheme){
+ if(!["paper","warm","ink"].includes(theme))theme="warm";
+ readerTheme=theme;const panel=document.querySelector(".reader-panel");
+ panel.classList.remove("reader-theme-paper","reader-theme-warm","reader-theme-ink");panel.classList.add("reader-theme-"+theme);
+ document.querySelectorAll("[data-reader-theme]").forEach(button=>{const active=button.dataset.readerTheme===theme;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active))});
+ writeJSON("clickers-reader-theme-v1",theme);
+}
+function changeReaderFontSize(delta=0){
+ readerFontSize=Math.max(16,Math.min(30,readerFontSize+delta));
+ const panel=document.querySelector(".reader-panel");panel.style.setProperty("--reader-font-size",readerFontSize+"px");
+ writeJSON("clickers-reader-font-size-v1",readerFontSize);
+}
+function navigateChapter(direction){
+ const next=activeChapter+direction;
+ if(readerSource==="published")window.CLICKERS_STORE?.setChapter?.(next);else setChapter(next);
+}
 function openCustomReader(){
  const reader=$("reader");reader.classList.add("open");reader.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
  const panel=document.querySelector(".reader-panel");panel.classList.remove("controls-hidden");
+ applyReaderTheme(readerTheme);changeReaderFontSize(0);
  renderCustomChapter();fillChapterSelect();updateBookmarkButton();saveCustomProgress({});showReaderControls();startReadingSession();
 }
 function renderCustomChapter(){
@@ -245,7 +277,7 @@ function renderCustomChapter(){
  content.innerHTML=ch&&Array.isArray(ch.paragraphs)?ch.paragraphs.map(p=>"<p>"+esc(p)+"</p>").join(""):'<p>A reading sample for this title will appear here when it is available.</p>';
  applyHighlights();
  $("prevChapter").disabled=activeChapter<=0;$("nextChapter").disabled=activeChapter>=chapters.length-1||!chapters.length;
- const p=bookProgress(activeBook),pct=Number(p.chapterProgress?.[activeChapter]??p.percent)||0;
+ const p=bookProgress(activeBook),pct=Number(p.chapterProgress?.[activeChapter]??(activeChapter===Number(p.chapterIndex||0)?p.percent:0))||0;
  $("readerProgress").textContent=pct?Math.round(pct)+"% of this chapter":"Chapter "+(activeChapter+1)+" / "+Math.max(1,chapters.length);
  $("reader-progress-slider").value=pct;updatePageCounter(pct);fillChapterSelect();
 }
@@ -263,7 +295,8 @@ function saveCustomProgress(extra={}){
  if(!activeBook)return;
  const map=progressMap(),key=String(activeBook.id),old=map[key]||{},chapterProgress={...(old.chapterProgress||{})};
  if(extra.percent!==undefined)chapterProgress[activeChapter]=Number(extra.percent)||0;
- map[key]={...old,...extra,...(Number(extra.percent)>=100?{finished:true,finishedAt:old.finishedAt||Date.now()}:{}),chapterIndex:activeChapter,chapterProgress,chapterTitle:activeBook.chapters?.[activeChapter]?.title||("Chapter "+(activeChapter+1)),lastRead:Date.now()};
+ const isFinalChapter=activeChapter>=Math.max(0,(activeBook.chapters||[]).length-1),completed=isFinalChapter&&Number(extra.percent)>=100;
+ map[key]={...old,...extra,...(completed?{finished:true,finishedAt:old.finishedAt||Date.now()}:{}),chapterIndex:activeChapter,chapterProgress,chapterTitle:activeBook.chapters?.[activeChapter]?.title||("Chapter "+(activeChapter+1)),lastRead:Date.now()};
  writeJSON(PROGRESS_KEY,map);renderPrivateShelf();renderContinue();renderLibrary();renderLists();renderProof();
 }
 function setChapter(index){
@@ -281,7 +314,7 @@ function updateBookmarkButton(){
 }
 function toggleReaderBookmark(){if(activeBook){toggleSaved(activeBook.id);updateBookmarkButton()}}
 function markReadingDay(){
- const days=readJSON(DAYS_KEY,[]),today=new Date().toISOString().slice(0,10);
+ const days=readJSON(DAYS_KEY,[]),today=localDateKey();
  if(!days.includes(today)){days.push(today);writeJSON(DAYS_KEY,days.slice(-400))}
  updateStreakModal();
 }
@@ -291,18 +324,18 @@ function startReadingSession(){
 }
 function stopReadingSession(){clearInterval(sessionTimer);sessionTimer=0}
 function addReadingMinutes(amount){
- const today=new Date().toISOString().slice(0,10),map=readJSON(DAILY_KEY,{});
+ const today=localDateKey(),map=readJSON(DAILY_KEY,{});
  map[today]=(Number(map[today])||0)+amount;writeJSON(DAILY_KEY,map);
  markReadingDay();updateStreakModal();
 }
 function streakMetrics(){
- const dates=[...new Set(readJSON(DAYS_KEY,[]))].sort(),today=new Date().toISOString().slice(0,10);
- let current=0,check=new Date();
+ const dates=[...new Set(readJSON(DAYS_KEY,[]))].sort(),today=localDateKey();
+ let current=0,check=new Date();check.setHours(12,0,0,0);
  const hasToday=dates.includes(today);if(!hasToday)check.setDate(check.getDate()-1);
  const set=new Set(dates);
- while(set.has(check.toISOString().slice(0,10))){current++;check.setDate(check.getDate()-1)}
+ while(set.has(localDateKey(check))){current++;check.setDate(check.getDate()-1)}
  let longest=0,run=0,prev=null;
- dates.forEach(date=>{const d=new Date(date+"T12:00:00Z");if(prev&&((d-prev)/86400000)===1)run++;else run=1;longest=Math.max(longest,run);prev=d});
+ dates.forEach(date=>{const [y,m,d]=date.split("-").map(Number),stamp=Date.UTC(y,m-1,d);if(prev!==null&&((stamp-prev)/86400000)===1)run++;else run=1;longest=Math.max(longest,run);prev=stamp});
  return {current,longest,dates};
 }
 function completedCount(){
@@ -310,13 +343,13 @@ function completedCount(){
  return allBooks().filter(b=>{const p=bookProgress(b),stamp=Number(p.finishedAt||p.lastRead)||0;return isFinished(b)&&stamp&&new Date(stamp).getFullYear()===year}).length
 }
 function updateStreakModal(){
- const metrics=streakMetrics(),today=new Date().toISOString().slice(0,10),mins=Number(readJSON(DAILY_KEY,{})[today])||0,goal=Number(readJSON(GOAL_KEY,30))||30,annual=Number(readJSON(ANNUAL_KEY,24))||24;
+ const metrics=streakMetrics(),today=localDateKey(),mins=Number(readJSON(DAILY_KEY,{})[today])||0,goal=Number(readJSON(GOAL_KEY,30))||30,annual=Number(readJSON(ANNUAL_KEY,24))||24;
  $("minutes-read").textContent=mins;$("goal-minutes-label").textContent=goal;$("goal-progress-fill").style.width=Math.min(100,mins/goal*100)+"%";
  $("current-streak").textContent=metrics.current;$("longest-streak").textContent=metrics.longest;$("header-streak-count").textContent=metrics.current;
  $("completed-books").textContent=completedCount();$("annual-goal-value").textContent=annual;$("completed-year").textContent=new Date().getFullYear();$("annual-goal").value=annual;
  const dayNames=["M","T","W","T","F","S","S"],week=$("week-circles"),monday=new Date();monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
- week.innerHTML=dayNames.map((d,i)=>{const date=new Date(monday);date.setDate(monday.getDate()+i);const key=date.toISOString().slice(0,10);return '<span class="'+(metrics.dates.includes(key)?"done":"")+'" title="'+key+'">'+d+'</span>'}).join("");
- $("streak-open").setAttribute("aria-label",metrics.current+" day reading streak");
+ week.innerHTML=dayNames.map((d,i)=>{const date=new Date(monday);date.setDate(monday.getDate()+i);const key=localDateKey(date);return '<span class="'+(metrics.dates.includes(key)?"done":"")+'" title="'+key+'">'+d+'</span>'}).join("");
+ $("streak-open").setAttribute("aria-label",metrics.current+" day reading streak");updateActivitySummary();
 }
 function openModal(id){const modal=$(id);modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
 function closeModal(id){const modal=$(id);modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow=""}
@@ -352,7 +385,7 @@ function saveHighlight(){
  const item={bookId:String(activeBook.id),bookTitle:activeBook.title,chapterIndex:activeChapter,text:activeSelection.text,createdAt:Date.now()};
  try{const mark=document.createElement("mark");mark.className="reader-highlight";activeSelection.range.surroundContents(mark)}catch{const mark=document.createElement("mark");mark.className="reader-highlight";try{mark.appendChild(activeSelection.range.extractContents());activeSelection.range.insertNode(mark)}catch{}}
  const list=getHighlights();list.push(item);writeJSON(HIGHLIGHTS_KEY,list);
- $("reader-selection-menu").hidden=true;window.getSelection()?.removeAllRanges();activeSelection=null;renderLibrary();renderLists();toast("Passage highlighted and saved.")
+ $("reader-selection-menu").hidden=true;window.getSelection()?.removeAllRanges();activeSelection=null;renderLibrary();renderLists();renderProof();toast("Passage highlighted and saved.")
 }
 function openNote(){
  if(!activeSelection)return;$("reader-selection-menu").hidden=true;$("reader-note-text").value="";$("reader-note-popover").hidden=false;$("reader-note-text").focus();openReadingControls()
@@ -392,6 +425,7 @@ function initSectionNavigation(){
 }
 function init(){
  $("sanctuary-year").textContent=new Date().getFullYear();
+ applyReaderTheme(readerTheme);changeReaderFontSize(0);
  if(window.CLICKERS_STORE?.getBooks)publishedBooks=window.CLICKERS_STORE.getBooks().map(b=>({...b,source:"published",colors:b.colors||["#8D7B67","#51483D"]}));
  renderPrivateShelf();renderContinue();renderLibrary();setGenre("Classics");renderLists();renderProof();updateStreakModal();initSectionNavigation();
  const initial=hoveredBook||currentBook();updateCurrentCard(initial);
@@ -421,12 +455,15 @@ function init(){
  document.querySelectorAll("[data-list-tab]").forEach(btn=>btn.addEventListener("click",()=>{listTab=btn.dataset.listTab;document.querySelectorAll("[data-list-tab]").forEach(x=>x.classList.toggle("active",x===btn));renderLists()}));
  $("reader-chapter-select").addEventListener("change",e=>{const ix=Number(e.target.value);if(readerSource==="published")window.CLICKERS_STORE?.setChapter?.(ix);else setChapter(ix)});
  $("reader-progress-slider").addEventListener("input",e=>progressForReader(e.target.value));
- $("prevChapter").addEventListener("click",()=>{if(readerSource==="custom")setChapter(activeChapter-1)});
- $("nextChapter").addEventListener("click",()=>{if(readerSource==="custom")setChapter(activeChapter+1)});
+ $("prevChapter").addEventListener("click",()=>navigateChapter(-1));
+ $("nextChapter").addEventListener("click",()=>navigateChapter(1));
+ $("fontDown").addEventListener("click",()=>changeReaderFontSize(-1));
+ $("fontUp").addEventListener("click",()=>changeReaderFontSize(1));
+ document.querySelectorAll("[data-reader-theme]").forEach(button=>button.addEventListener("click",()=>applyReaderTheme(button.dataset.readerTheme)));
  $("reader-highlight").addEventListener("click",saveHighlight);$("reader-note").addEventListener("click",openNote);
  $("reader-note-cancel").addEventListener("click",()=>{$("reader-note-popover").hidden=true;openReadingControls()});
  $("reader-note-save").addEventListener("click",saveNote);
- $("readerSave").addEventListener("click",()=>{if(readerSource==="custom")toggleReaderBookmark()});
+ $("readerSave").addEventListener("click",toggleReaderBookmark);
  $("reader").addEventListener("mousemove",openReadingControls);$("reader").addEventListener("touchstart",openReadingControls,{passive:true});
  $("reader-scroll").addEventListener("scroll",()=>{if(!activeBook)return;const el=$("reader-scroll"),pct=Math.round(el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight)*100);if(readerSource==="custom"){const p=bookProgress(activeBook);if(Math.abs(Number(p.chapterProgress?.[activeChapter]??0)-pct)>8)saveCustomProgress({percent:pct})}else if(Math.abs(Number(bookProgress(activeBook).chapterProgress?.[activeChapter]??0)-pct)>8)window.CLICKERS_STORE?.setProgress?.(pct)});
  $("reader").addEventListener("click",e=>{if(e.target=== $("reader"))$("closeReader").click()});

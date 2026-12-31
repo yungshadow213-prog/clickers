@@ -59,7 +59,7 @@
         <div><strong>8K+</strong><small>Authors</small></div><i></i>
         <div><strong>1.2M</strong><small>Readers</small></div>
         <span class="proof-pill">◷ &nbsp;Avg. 18 min read</span>
-        <span class="proof-pill">♧ &nbsp;<b id="saved-total">0</b> titles saved</span>
+        <span class="proof-pill">♧ &nbsp;<b id="saved-total">0</b> titles saved</span><span class="proof-pill">✦ &nbsp;<b id="highlight-total">0</b> highlights</span>
       </div>
     </div>
     <div class="hero-architecture">
@@ -137,7 +137,13 @@
     <div class="lists-content" id="lists-content" aria-live="polite"></div>
   </section>
   <section class="activity-band content-section" id="activity">
-    <div><p class="eyebrow"><span></span> YOUR READING YEAR</p><h2>Make room for<br><em>one more chapter.</em></h2><p>Your streak, goals and small reading rituals live in one quiet place.</p></div>
+    <div class="activity-copy"><p class="eyebrow"><span></span> YOUR READING YEAR</p><h2>Make room for<br><em>one more chapter.</em></h2><p>Your streak, goals and small reading rituals live in one quiet place.</p></div>
+    <div class="activity-summary" aria-label="Your reading activity">
+      <div><small>CURRENT STREAK</small><strong><b id="activity-streak-count">0</b> days</strong></div>
+      <div><small>BOOKS COMPLETED</small><strong id="activity-books-count">0</strong></div>
+      <div><small>HIGHLIGHTS KEPT</small><strong id="activity-highlights-count">0</strong></div>
+      <div class="activity-today"><small>TODAY'S READING</small><strong><b id="activity-minutes-count">0</b> / <span id="activity-goal-count">30</span> min</strong><span class="activity-mini-track"><i id="activity-minutes-fill"></i></span></div>
+    </div>
     <button class="button button-outline" id="activity-streak-open" type="button">View reading goals →</button>
   </section>
   <section class="community-section content-section" id="community"><div><p class="eyebrow"><span></span> GOOD STORIES ARE MEANT TO BE SHARED</p><h2>A library can be<br><em>a kind of home.</em></h2><p>Keep the passages that stay with you. Build a reading life that feels like yours.</p></div><a class="button button-primary" href="./saved.html">Open your lists →</a></section>
@@ -170,7 +176,7 @@
       <div class="reader-title-lockup"><small>NOW READING</small><strong id="readerBookTitle">A story begins.</strong></div>
       <label class="reader-chapter-control"><small>CHAPTER</small><select id="reader-chapter-select" aria-label="Choose chapter"></select></label>
       <div class="reader-font-controls"><button id="fontDown" type="button" aria-label="Decrease font size">A−</button><button id="fontUp" type="button" aria-label="Increase font size">A+</button></div>
-      <div class="reader-theme-switches"><button type="button" data-reader-theme="paper" title="Parchment · Warm day" aria-label="Parchment">P</button><button type="button" data-reader-theme="warm" class="active" title="Candlelight · Soft sepia" aria-label="Candlelight">C</button></div>
+      <div class="reader-theme-switches" role="group" aria-label="Reading atmosphere"><button type="button" data-reader-theme="paper" title="Parchment · Warm day" aria-label="Parchment" aria-pressed="false">P</button><button type="button" data-reader-theme="warm" class="active" title="Candlelight · Soft sepia" aria-label="Candlelight" aria-pressed="true">C</button><button type="button" data-reader-theme="ink" title="Midnight Ink · Dark espresso" aria-label="Midnight Ink" aria-pressed="false">M</button></div>
       <button class="reader-bookmark" id="readerSave" type="button" aria-label="Bookmark this book">♧</button>
     </header>
     <div class="reader-scroll" id="reader-scroll"><article class="reading-page"><p class="reader-chapter-kicker" id="readerSubtitle">A QUIET PLACE TO BEGIN</p><h1 id="readerTitle">A story begins.</h1><div class="reader-content" id="readerContent"></div><div class="reader-end-mark">✦</div></article></div>
