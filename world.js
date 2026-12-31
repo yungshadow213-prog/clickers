@@ -235,14 +235,16 @@ function openWorldStudy(type) {
 }
 
 function enterChamber(type) {
-  if (window.__CLICKERS_WORLD__) window.__CLICKERS_WORLD__.enterChamber(type);
+  document.body.dataset.genre = type || "classics";
+  if (window.__CLICKERS_WORLD__) { window.__CLICKERS_WORLD__.setTheme(type); window.__CLICKERS_WORLD__.enterChamber(type); }
   hero.classList.add("is-chamber");
   $("cw-scene-state").textContent = "WORLD CHAMBER";
   $("cw-enter-world").textContent = "WORLD OPEN";
 }
 
 function returnToVortex() {
-  if (window.__CLICKERS_WORLD__) window.__CLICKERS_WORLD__.returnToVortex();
+  delete document.body.dataset.genre;
+  if (window.__CLICKERS_WORLD__) { window.__CLICKERS_WORLD__.setTheme("cosmic"); window.__CLICKERS_WORLD__.returnToVortex(); }
   hero.classList.remove("is-chamber");
   $("cw-scene-state").textContent = state.paused ? "CURRENT PAUSED" : "CURRENT RUNNING";
   $("cw-enter-world").textContent = "ENTER THIS WORLD ↗";
@@ -272,18 +274,19 @@ async function startThreeWorld() {
   renderer.shadowMap.enabled = false;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#05070a");
-  scene.fog = new THREE.FogExp2("#05070a", 0.0085);
+  scene.background = new THREE.Color("#1A1412");
+  scene.fog = new THREE.FogExp2("#1A1412", 0.0085);
   const camera = new THREE.PerspectiveCamera(48, hero.clientWidth / hero.clientHeight, 0.1, 150);
   camera.position.set(0, 0, 25);
   const cameraHome = new THREE.Vector3(0, 0, 25);
   const cameraTarget = cameraHome.clone();
 
-  scene.add(new THREE.AmbientLight(0x84909a, 0.7));
-  const keyLight = new THREE.PointLight(0xd6b17d, 220, 65, 1.7);
+  const ambientLight = new THREE.AmbientLight(0xb18a62, 0.82);
+  scene.add(ambientLight);
+  const keyLight = new THREE.PointLight(0xc89d54, 235, 65, 1.7);
   keyLight.position.set(-5, 5, 12);
   scene.add(keyLight);
-  const coolLight = new THREE.PointLight(0x718c9b, 130, 70, 1.8);
+  const coolLight = new THREE.PointLight(0x8a7660, 100, 70, 1.8);
   coolLight.position.set(8, -2, -13);
   scene.add(coolLight);
   const rimLight = new THREE.DirectionalLight(0xded4c2, 1.2);
@@ -926,6 +929,20 @@ async function startThreeWorld() {
   });
 
   window.__CLICKERS_WORLD__ = {
+    setTheme(type) {
+      const themes = {
+        classics: { bg: "#261a15", fog: "#261a15", ambient: 0xb18a62, key: 0xc89d54, fill: 0x8d6041 },
+        fantasy: { bg: "#18231b", fog: "#18231b", ambient: 0x718d72, key: 0x8eaa70, fill: 0x315b43 },
+        mystery: { bg: "#1b252d", fog: "#1b252d", ambient: 0x71899a, key: 0x9ab4c4, fill: 0x526f89 },
+        cosmic: { bg: "#1A1412", fog: "#1A1412", ambient: 0xb18a62, key: 0xc89d54, fill: 0x8a7660 }
+      };
+      const palette = themes[type] || themes.cosmic;
+      scene.background.set(palette.bg);
+      scene.fog.color.set(palette.fog);
+      ambientLight.color.setHex(palette.ambient);
+      keyLight.color.setHex(palette.key);
+      coolLight.color.setHex(palette.fill);
+    },
     setCatalogue(catalogue) {
       if (!Array.isArray(catalogue) || !catalogue.length) return;
       books.forEach((group, index) => {
