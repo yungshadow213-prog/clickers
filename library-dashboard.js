@@ -338,7 +338,7 @@ function playPaper(){
  const source=audioContext.createBufferSource(),filter=audioContext.createBiquadFilter(),gain=audioContext.createGain();source.buffer=buffer;filter.type="lowpass";filter.frequency.value=2600;gain.gain.setValueAtTime(.001,audioContext.currentTime);gain.gain.linearRampToValueAtTime(.035,audioContext.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.37);source.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);source.start();
 }
 async function setAmbience(enabled){
- if(!enabled){if(ambientGain)ambientGain.gain.setTargetAtTime(0,audioContext.currentTime,.4);$("cl-ambience-toggle").checked=false;return}
+ if(!enabled){if(ambientGain&&audioContext)ambientGain.gain.setTargetAtTime(0,audioContext.currentTime,.4);$("cl-ambience-toggle").checked=false;$("cl-ambience-button").classList.remove("active");$("cl-ambience-button").setAttribute("aria-pressed","false");return}
  const ctx=audioCtx();if(!ctx){toast("Audio ambience is not supported in this browser.");return}
  await ctx.resume();
  if(!ambientSource){
@@ -348,7 +348,7 @@ async function setAmbience(enabled){
   ambientFilter=ctx.createBiquadFilter();ambientFilter.type="lowpass";ambientFilter.frequency.value=230;ambientFilter.Q.value=.6;
   ambientGain=ctx.createGain();ambientGain.gain.value=.012;ambientSource.connect(ambientFilter);ambientFilter.connect(ambientGain);ambientGain.connect(ctx.destination);ambientSource.start();
  }
- ambientGain.gain.setTargetAtTime(.012,ctx.currentTime,.65);$("cl-ambience-toggle").checked=true;
+ ambientGain.gain.setTargetAtTime(.012,ctx.currentTime,.65);$("cl-ambience-toggle").checked=true;$("cl-ambience-button").classList.add("active");$("cl-ambience-button").setAttribute("aria-pressed","true");
 }
 function updateThemeToggle(){
  const on=document.body.dataset.warmUi==="true";document.body.dataset.warmUi=String(!on);$("cl-theme-toggle").textContent=on?"☾":"☼"; 
@@ -370,6 +370,7 @@ function initEvents(){
  $("cl-settings").addEventListener("click",()=>{$("cl-settings-popover").hidden=!$("cl-settings-popover").hidden});
  $("cl-reduced-motion-toggle").addEventListener("change",e=>{document.body.classList.toggle("cl-reduced-motion",e.target.checked);if(e.target.checked){document.querySelectorAll(".cl-dust").forEach(x=>x.remove())}else makeDust();localStorage.setItem("clickers-reduced-motion",String(e.target.checked))});
  $("cl-ambience-toggle").addEventListener("change",e=>setAmbience(e.target.checked));
+ $("cl-ambience-button").addEventListener("click",()=>{const enabled=!$("cl-ambience-toggle").checked;$("cl-ambience-toggle").checked=enabled;setAmbience(enabled)});
  $("cl-mobile-menu").addEventListener("click",()=>{document.body.classList.toggle("cl-mobile-open");$("cl-mobile-menu").setAttribute("aria-expanded",String(document.body.classList.contains("cl-mobile-open")))});
  $("closeReader").addEventListener("click",()=>{if(readerMode==="custom"){resetReaderState()}});
  $("readerSave").addEventListener("click",()=>{if(readerMode==="custom")toggleBookmark()});
@@ -391,6 +392,7 @@ function initEvents(){
  document.querySelectorAll(".cl-book-open,.cl-trend-card,.cl-classic-card").forEach(el=>el.addEventListener("mouseenter",playTap));
  document.addEventListener("click",e=>{if(!e.target.closest(".cl-popover,#cl-settings,.cl-notification-button")&& !$("cl-notice-popover").hidden)$("cl-notice-popover").hidden=true});
 }
+window.addEventListener("cl:inspect-book",event=>{if(event.detail?.id)openInspection(event.detail.id)});
 window.addEventListener("clickers:catalogue-ready",event=>{
  publishedBooks=(event.detail?.books||[]).map(b=>({...b,source:"published",colors:["#70563f","#27303b"],pages:b.pages||Math.max(80,(b.chapters||[]).length*18)}));
  renderContinue();updateActivity();
