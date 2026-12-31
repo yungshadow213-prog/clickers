@@ -8,8 +8,8 @@ if(canvas){
  const cameraTarget=new THREE.Vector3(0,1.3,7.8),lookTarget=new THREE.Vector3(0,.05,0);
  let shelfBooks=[];
  const coverColors=[["#8D9B81","#405747"],["#BA907E","#765047"],["#667A7E","#384A50"],["#A88867","#5D4938"],["#9A7778","#533D42"],["#93886D","#50523F"]];
- const colorFor=(book,index)=>book.color||coverColors[index%coverColors.length][0];
- const color2For=(book,index)=>book.color2||coverColors[index%coverColors.length][1];
+ const colorFor=(book,index)=>book.color||(book.colors&&book.colors[0])||coverColors[index%coverColors.length][0];
+ const color2For=(book,index)=>book.color2||(book.colors&&book.colors[1])||coverColors[index%coverColors.length][1];
  const texture=(draw,w=512,h=512)=>{
   const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");draw(ctx,w,h);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
