@@ -21,7 +21,7 @@
     <a class="active" href="#home" data-nav="home">Home</a>
     <a href="#library" data-nav="library">Library</a>
     <a href="#genres" data-nav="genres">Genres</a>
-    <a href="./saved.html">Lists</a>
+    <a href="#lists" data-nav="lists">Lists</a>
     <a href="#community" data-nav="community">Community</a>
   </nav>
   <div class="sanctuary-actions">
@@ -38,7 +38,7 @@
   <a class="active" href="#home" data-rail="home"><span>⌂</span><small>Home</small></a>
   <a href="#library" data-rail="library"><span>▤</span><small>Library</small></a>
   <a href="#genres" data-rail="genres"><span>⌘</span><small>Genres</small></a>
-  <a href="./saved.html"><span>♧</span><small>Bookmarks</small></a>
+  <a href="#lists" data-rail="lists"><span>♧</span><small>Bookmarks</small></a>
   <a href="#continue" data-rail="continue"><span>◷</span><small>History</small></a>
   <a href="#activity" data-rail="activity"><span>♙</span><small>Profile</small></a>
   <button id="preferences-open" type="button"><span>⚙</span><small>Settings</small></button>
@@ -126,6 +126,16 @@
     <div class="library-grid" id="library-books" aria-live="polite"></div>
   </section>
 
+  <section class="content-section lists-section" id="lists">
+    <div class="section-heading"><div><p class="eyebrow"><span></span> THINGS YOU WANT TO KEEP CLOSE</p><h2>Your Lists</h2><p class="section-intro">A private place for saved books, pinned favourites and passages worth remembering.</p></div><a href="./saved.html" class="text-link">Full saved library <span>→</span></a></div>
+    <div class="list-tabs" role="tablist" aria-label="Your reading lists">
+      <button class="active" type="button" data-list-tab="Private Shelf">Private Shelf</button>
+      <button type="button" data-list-tab="Saved for Later">Saved for Later</button>
+      <button type="button" data-list-tab="Highlights">Highlights</button>
+      <button type="button" data-list-tab="Notes">Notes</button>
+    </div>
+    <div class="lists-content" id="lists-content" aria-live="polite"></div>
+  </section>
   <section class="activity-band content-section" id="activity">
     <div><p class="eyebrow"><span></span> YOUR READING YEAR</p><h2>Make room for<br><em>one more chapter.</em></h2><p>Your streak, goals and small reading rituals live in one quiet place.</p></div>
     <button class="button button-outline" id="activity-streak-open" type="button">View reading goals →</button>
