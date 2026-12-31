@@ -366,7 +366,7 @@ function saveHighlight(){
  const item={bookId:String(activeBook.id),bookTitle:activeBook.title,chapterIndex:activeChapter,text:activeSelection.text,createdAt:Date.now()};
  try{const mark=document.createElement("mark");mark.className="reader-highlight";activeSelection.range.surroundContents(mark)}catch{const mark=document.createElement("mark");mark.className="reader-highlight";try{mark.appendChild(activeSelection.range.extractContents());activeSelection.range.insertNode(mark)}catch{}}
  const list=getHighlights();list.push(item);writeJSON(HIGHLIGHTS_KEY,list);
- $("reader-selection-menu").hidden=true;window.getSelection()?.removeAllRanges();activeSelection=null;renderLibrary();renderLists();toast("Passage highlighted and saved.")
+ $("reader-selection-menu").hidden=true;window.getSelection()?.removeAllRanges();activeSelection=null;renderLibrary();renderLists();renderProof();toast("Passage highlighted and saved.")
 }
 function openNote(){
  if(!activeSelection)return;$("reader-selection-menu").hidden=true;$("reader-note-text").value="";$("reader-note-popover").hidden=false;$("reader-note-text").focus();openReadingControls()
