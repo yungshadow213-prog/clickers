@@ -31,6 +31,8 @@ const themePalettes=[
  ["#78866F","#3B5748"],["#A27E69","#50423B"],["#687E84","#354B53"],["#94745E","#523A34"],["#8C8A71","#4F5141"],["#7C6F86","#40384E"]
 ];
 const allBooks=()=>[...publishedBooks,...SEED_BOOKS];
+const localDateKey=(date=new Date())=>{const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d;};
+const chapterPercent=book=>{const p=bookProgress(book),ix=Number(p.chapterIndex)||0;return Math.max(0,Math.min(100,Number(p.chapterProgress?.[ix]??p.percent)||0));};
 const findBook=id=>allBooks().find(b=>String(b.id)===String(id));
 const progressMap=()=>readJSON(PROGRESS_KEY,{});
 const savedIds=()=>Array.isArray(readJSON(SAVED_KEY,[]))?readJSON(SAVED_KEY,[]):[];
@@ -74,12 +76,12 @@ function ratingText(book){
  return raw>0?"★ "+raw.toFixed(1):"NOT RATED";
 }
 function percentRead(book){
- const p=bookProgress(book),chapters=Math.max(1,(book.chapters||[]).length);
- if(p.chapterProgress&&p.chapterProgress[p.chapterIndex]!=null)return Math.max(0,Math.min(100,Number(p.chapterProgress[p.chapterIndex])||0));
+ const p=bookProgress(book),count=Math.max(1,(book.chapters||[]).length);
+ if(p.chapterIndex!=null){const ix=Math.max(0,Math.min(count-1,Number(p.chapterIndex)||0));return Math.max(0,Math.min(100,Math.round(((ix+chapterPercent(book)/100)/count)*100)))}
  if(p.percent!=null)return Math.max(0,Math.min(100,Number(p.percent)||0));
- return p.chapterIndex!=null&&p.lastRead?Math.round(Math.min(94,(Number(p.chapterIndex)+.12)/chapters*100)):0;
+ return 0;
 }
-function isFinished(book){const p=bookProgress(book);return p.finished===true||p.status==="Finished"||percentRead(book)>=100}
+function isFinished(book){const p=bookProgress(book),last=Math.max(0,(book.chapters||[]).length-1);return p.finished===true||p.status==="Finished"||(Number(p.chapterIndex)>=last&&chapterPercent(book)>=100)}
 function readStatus(book){
  const p=bookProgress(book);
  if(isFinished(book))return "Finished";
@@ -106,10 +108,10 @@ function updateCurrentCard(book){
  $("current-mini-cover").innerHTML=coverHtml(book);
  $("current-book-title").textContent=book.title;
  $("current-book-author").textContent=book.author||"Clickers author";
- const p=bookProgress(book),pct=percentRead(book);
+ const p=bookProgress(book),pct=percentRead(book),chapterPct=chapterPercent(book);
  $("current-book-chapter").textContent=p.chapterTitle||(p.chapterIndex!=null?"Chapter "+(Number(p.chapterIndex)+1):"On your private shelf");
  $("current-progress").style.width=pct+"%";
- $("current-progress-label").textContent=pct?pct+"% of this chapter":"Ready when you are";
+ $("current-progress-label").textContent=pct?pct+"% of this book":(chapterPct?"Chapter "+(Number(p.chapterIndex||0)+1)+" · "+chapterPct+"%":"Ready when you are");
  $("currently-reading-card").classList.add("is-active");
 }
 function renderLists(){
@@ -245,7 +247,7 @@ function renderCustomChapter(){
  content.innerHTML=ch&&Array.isArray(ch.paragraphs)?ch.paragraphs.map(p=>"<p>"+esc(p)+"</p>").join(""):'<p>A reading sample for this title will appear here when it is available.</p>';
  applyHighlights();
  $("prevChapter").disabled=activeChapter<=0;$("nextChapter").disabled=activeChapter>=chapters.length-1||!chapters.length;
- const p=bookProgress(activeBook),pct=Number(p.chapterProgress?.[activeChapter]??p.percent)||0;
+ const p=bookProgress(activeBook),pct=Number(p.chapterProgress?.[activeChapter]??(activeChapter===Number(p.chapterIndex||0)?p.percent:0))||0;
  $("readerProgress").textContent=pct?Math.round(pct)+"% of this chapter":"Chapter "+(activeChapter+1)+" / "+Math.max(1,chapters.length);
  $("reader-progress-slider").value=pct;updatePageCounter(pct);fillChapterSelect();
 }
@@ -263,7 +265,8 @@ function saveCustomProgress(extra={}){
  if(!activeBook)return;
  const map=progressMap(),key=String(activeBook.id),old=map[key]||{},chapterProgress={...(old.chapterProgress||{})};
  if(extra.percent!==undefined)chapterProgress[activeChapter]=Number(extra.percent)||0;
- map[key]={...old,...extra,...(Number(extra.percent)>=100?{finished:true,finishedAt:old.finishedAt||Date.now()}:{}),chapterIndex:activeChapter,chapterProgress,chapterTitle:activeBook.chapters?.[activeChapter]?.title||("Chapter "+(activeChapter+1)),lastRead:Date.now()};
+ const isFinalChapter=activeChapter>=Math.max(0,(activeBook.chapters||[]).length-1),completed=isFinalChapter&&Number(extra.percent)>=100;
+ map[key]={...old,...extra,...(completed?{finished:true,finishedAt:old.finishedAt||Date.now()}:{}),chapterIndex:activeChapter,chapterProgress,chapterTitle:activeBook.chapters?.[activeChapter]?.title||("Chapter "+(activeChapter+1)),lastRead:Date.now()};
  writeJSON(PROGRESS_KEY,map);renderPrivateShelf();renderContinue();renderLibrary();renderLists();renderProof();
 }
 function setChapter(index){
@@ -281,7 +284,7 @@ function updateBookmarkButton(){
 }
 function toggleReaderBookmark(){if(activeBook){toggleSaved(activeBook.id);updateBookmarkButton()}}
 function markReadingDay(){
- const days=readJSON(DAYS_KEY,[]),today=new Date().toISOString().slice(0,10);
+ const days=readJSON(DAYS_KEY,[]),today=localDateKey();
  if(!days.includes(today)){days.push(today);writeJSON(DAYS_KEY,days.slice(-400))}
  updateStreakModal();
 }
@@ -291,18 +294,18 @@ function startReadingSession(){
 }
 function stopReadingSession(){clearInterval(sessionTimer);sessionTimer=0}
 function addReadingMinutes(amount){
- const today=new Date().toISOString().slice(0,10),map=readJSON(DAILY_KEY,{});
+ const today=localDateKey(),map=readJSON(DAILY_KEY,{});
  map[today]=(Number(map[today])||0)+amount;writeJSON(DAILY_KEY,map);
  markReadingDay();updateStreakModal();
 }
 function streakMetrics(){
- const dates=[...new Set(readJSON(DAYS_KEY,[]))].sort(),today=new Date().toISOString().slice(0,10);
- let current=0,check=new Date();
+ const dates=[...new Set(readJSON(DAYS_KEY,[]))].sort(),today=localDateKey();
+ let current=0,check=new Date();check.setHours(12,0,0,0);
  const hasToday=dates.includes(today);if(!hasToday)check.setDate(check.getDate()-1);
  const set=new Set(dates);
- while(set.has(check.toISOString().slice(0,10))){current++;check.setDate(check.getDate()-1)}
+ while(set.has(localDateKey(check))){current++;check.setDate(check.getDate()-1)}
  let longest=0,run=0,prev=null;
- dates.forEach(date=>{const d=new Date(date+"T12:00:00Z");if(prev&&((d-prev)/86400000)===1)run++;else run=1;longest=Math.max(longest,run);prev=d});
+ dates.forEach(date=>{const [y,m,d]=date.split("-").map(Number),stamp=Date.UTC(y,m-1,d);if(prev!==null&&((stamp-prev)/86400000)===1)run++;else run=1;longest=Math.max(longest,run);prev=stamp});
  return {current,longest,dates};
 }
 function completedCount(){
@@ -310,12 +313,12 @@ function completedCount(){
  return allBooks().filter(b=>{const p=bookProgress(b),stamp=Number(p.finishedAt||p.lastRead)||0;return isFinished(b)&&stamp&&new Date(stamp).getFullYear()===year}).length
 }
 function updateStreakModal(){
- const metrics=streakMetrics(),today=new Date().toISOString().slice(0,10),mins=Number(readJSON(DAILY_KEY,{})[today])||0,goal=Number(readJSON(GOAL_KEY,30))||30,annual=Number(readJSON(ANNUAL_KEY,24))||24;
+ const metrics=streakMetrics(),today=localDateKey(),mins=Number(readJSON(DAILY_KEY,{})[today])||0,goal=Number(readJSON(GOAL_KEY,30))||30,annual=Number(readJSON(ANNUAL_KEY,24))||24;
  $("minutes-read").textContent=mins;$("goal-minutes-label").textContent=goal;$("goal-progress-fill").style.width=Math.min(100,mins/goal*100)+"%";
  $("current-streak").textContent=metrics.current;$("longest-streak").textContent=metrics.longest;$("header-streak-count").textContent=metrics.current;
  $("completed-books").textContent=completedCount();$("annual-goal-value").textContent=annual;$("completed-year").textContent=new Date().getFullYear();$("annual-goal").value=annual;
  const dayNames=["M","T","W","T","F","S","S"],week=$("week-circles"),monday=new Date();monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
- week.innerHTML=dayNames.map((d,i)=>{const date=new Date(monday);date.setDate(monday.getDate()+i);const key=date.toISOString().slice(0,10);return '<span class="'+(metrics.dates.includes(key)?"done":"")+'" title="'+key+'">'+d+'</span>'}).join("");
+ week.innerHTML=dayNames.map((d,i)=>{const date=new Date(monday);date.setDate(monday.getDate()+i);const key=localDateKey(date);return '<span class="'+(metrics.dates.includes(key)?"done":"")+'" title="'+key+'">'+d+'</span>'}).join("");
  $("streak-open").setAttribute("aria-label",metrics.current+" day reading streak");
 }
 function openModal(id){const modal=$(id);modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
