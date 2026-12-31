@@ -182,16 +182,18 @@ function renderCustomChapter(){
  $("prevChapter").disabled=activeChapter<=0;
  $("nextChapter").disabled=activeChapter>=chapters.length-1||!chapters.length;
  const progress=progressMap()[String(activeBook.id)]||{};
- if($("readerProgress"))$("readerProgress").textContent=progress.percent!=null?Math.round(progress.percent)+"% of this chapter":"Chapter "+(activeChapter+1)+" / "+Math.max(1,chapters.length);
- if($("cl-progress-slider"))$("cl-progress-slider").value=progress.percent||0;
- updatePageCount(progress.percent||0);
- writeProgress({percent:progress.percent||0});
+ const chapterPct=Number(progress.chapterProgress?.[activeChapter]??progress.percent)||0;
+ if($("readerProgress"))$("readerProgress").textContent=chapterPct?Math.round(chapterPct)+"% of this chapter":"Chapter "+(activeChapter+1)+" / "+Math.max(1,chapters.length);
+ if($("cl-progress-slider"))$("cl-progress-slider").value=chapterPct;
+ updatePageCount(chapterPct);
+ writeProgress({percent:chapterPct});
  populateChapterSelect();updateReaderBookmark();
 }
 function writeProgress(extra={}){
  if(!activeBook)return;
  const map=progressMap(),old=map[String(activeBook.id)]||{},ch=(activeBook.chapters||[])[activeChapter];
- map[String(activeBook.id)]={...old,...extra,chapterIndex:activeChapter,chapterTitle:ch?.title||("Chapter "+(activeChapter+1)),lastRead:Date.now()};
+ const chapterProgress={...(old.chapterProgress||{})};if(extra.percent!==undefined)chapterProgress[activeChapter]=Number(extra.percent)||0;
+ map[String(activeBook.id)]={...old,...extra,chapterProgress,chapterIndex:activeChapter,chapterTitle:ch?.title||("Chapter "+(activeChapter+1)),lastRead:Date.now()};
  writeJSON(PROGRESS_KEY,map);updateActivity();renderContinue();
 }
 function updatePageCount(percent=0){
@@ -217,7 +219,7 @@ function setReaderProgress(value){
  if(readerMode==="custom")writeProgress({percent:pct});
  else{
   const map=progressMap(),id=String(activeBook.id),old=map[id]||{};
-  map[id]={...old,percent:pct,chapterIndex:activeChapter,chapterTitle:old.chapterTitle||("Chapter "+(activeChapter+1)),lastRead:Date.now()};writeJSON(PROGRESS_KEY,map);updateActivity();
+  const chapterProgress={...(old.chapterProgress||{}),[activeChapter]:pct};map[id]={...old,percent:pct,chapterProgress,chapterIndex:activeChapter,chapterTitle:old.chapterTitle||("Chapter "+(activeChapter+1)),lastRead:Date.now()};writeJSON(PROGRESS_KEY,map);updateActivity();
  }
  $("readerProgress").textContent=Math.round(pct)+"% of this chapter";$("cl-progress-slider").value=pct;updatePageCount(pct);renderContinue();
 }
@@ -242,8 +244,9 @@ function syncStoreReaderProgress(){
  if(!activeBook||readerMode!=="store")return;
  const idx=window.CLICKERS_STORE?.getActiveChapter?.()??activeChapter;activeChapter=idx;
  const p=progressMap()[String(activeBook.id)]||{};
- if($("cl-progress-slider"))$("cl-progress-slider").value=p.percent||0;
- updatePageCount(p.percent||0);
+ const pct=Number(p.chapterProgress?.[idx]??p.percent)||0;
+ if($("cl-progress-slider"))$("cl-progress-slider").value=pct;
+ updatePageCount(pct);
  if($("cl-chapter-selector"))$("cl-chapter-selector").value=String(idx);
  updateReaderBookmark();
 }
