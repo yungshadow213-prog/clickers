@@ -26,7 +26,7 @@ const PROGRESS_KEY="clickers-reading-progress-v1",SAVED_KEY="clickers-reading-li
 const HIGHLIGHTS_KEY="clickers-highlights-v1",NOTES_KEY="clickers-reader-notes-v1",DAYS_KEY="clickers-reading-days-v1";
 const DAILY_KEY="clickers-reading-minutes-by-day-v1",GOAL_KEY="clickers-daily-reading-goal-v1",ANNUAL_KEY="clickers-annual-book-goal-v1",COMPLETED_KEY="clickers-books-completed-v1";
 let activeBook=null,activeChapter=0,readerSource="custom",activeSelection=null,controlsTimer=0,sessionTimer=0;
-let selectedGenre="Classics",libraryStatus="All Books",libraryView="grid",searchQuery="",hoveredBook=null,readingStartedAt=0;
+let selectedGenre="Classics",libraryStatus="All Books",libraryView="grid",listTab="Private Shelf",searchQuery="",hoveredBook=null,readingStartedAt=0;
 const themePalettes=[
  ["#78866F","#3B5748"],["#A27E69","#50423B"],["#687E84","#354B53"],["#94745E","#523A34"],["#8C8A71","#4F5141"],["#7C6F86","#40384E"]
 ];
@@ -101,6 +101,26 @@ function updateCurrentCard(book){
  $("current-progress").style.width=pct+"%";
  $("current-progress-label").textContent=pct?pct+"% of this chapter":"Ready when you are";
  $("currently-reading-card").classList.add("is-active");
+}
+function renderLists(){
+ const target=$("lists-content");if(!target)return;
+ let books=[];
+ if(listTab==="Private Shelf")books=pins().map(findBook).filter(Boolean);
+ else if(listTab==="Saved for Later")books=savedIds().map(findBook).filter(Boolean);
+ if(listTab==="Highlights"){
+  const highlights=getHighlights();
+  target.innerHTML=highlights.length?highlights.slice().reverse().map(item=>'<article class="saved-passage"><small>'+esc(item.bookTitle||"SAVED PASSAGE")+' · CHAPTER '+(Number(item.chapterIndex||0)+1)+'</small><blockquote>“'+esc(item.text)+'”</blockquote><button type="button" data-open-book="'+esc(item.bookId)+'">Return to this book →</button></article>').join(""):'<div class="library-empty"><strong>No highlights saved yet.</strong><p>Select a passage while reading and keep the words that stay with you.</p></div>';
+  return;
+ }
+ if(listTab==="Notes"){
+  const notes=getNotes();
+  target.innerHTML=notes.length?notes.slice().reverse().map(item=>'<article class="saved-passage"><small>'+esc(item.bookTitle||"READING NOTE")+' · CHAPTER '+(Number(item.chapterIndex||0)+1)+'</small><blockquote>“'+esc(item.text)+'”</blockquote><p>'+esc(item.note)+'</p><button type="button" data-open-book="'+esc(item.bookId)+'">Return to this book →</button></article>').join(""):'<div class="library-empty"><strong>Your notes will live here.</strong><p>Add a note to any passage from the reading view.</p></div>';
+  return;
+ }
+ target.innerHTML=books.length?books.map(b=>{
+  const pinned=pins().includes(String(b.id)),pct=percentRead(b);
+  return '<article class="library-book-card"><button class="library-card-cover" type="button" data-open-book="'+esc(b.id)+'">'+coverHtml(b)+'</button><div class="library-card-meta"><span>'+esc(b.genre||"FICTION")+'</span><span>'+(pinned?"ON PRIVATE SHELF":"SAVED")+'</span></div><h3>'+esc(b.title)+'</h3><p>By '+esc(b.author||"Clickers author")+'</p><div class="library-card-progress"><span style="width:'+pct+'%"></span></div><div class="library-card-actions"><button type="button" data-open-book="'+esc(b.id)+'">Open book →</button><button type="button" '+(listTab==="Private Shelf"?'data-pin-book="'+esc(b.id)+'"':'data-list-remove="'+esc(b.id)+'"')+'>'+(listTab==="Private Shelf"?"Unpin":"Remove")+'</button></div></article>';
+ }).join(""):'<div class="library-empty"><strong>'+(listTab==="Private Shelf"?"Your private shelf is empty.":"No saved books yet.")+'</strong><p>Pin or save a title from any shelf to keep it close.</p></div>';
 }
 function renderProof(){
  const saved=new Set([...savedIds().map(String),...pins()]);
@@ -188,7 +208,7 @@ function togglePin(id){
  const key=String(id),ids=pins(),has=ids.includes(key);
  if(has)writeJSON(PINS_KEY,ids.filter(x=>x!==key));
  else{const next=[key,...ids].slice(0,8);writeJSON(PINS_KEY,next)}
- renderPrivateShelf();renderContinue();renderLibrary();setGenre(selectedGenre);renderProof();
+ renderPrivateShelf();renderContinue();renderLibrary();setGenre(selectedGenre);renderLists();renderProof();
  toast(has?"Removed from your private shelf.":"Added to your private shelf.");
 }
 function toggleSaved(id){
@@ -234,7 +254,7 @@ function saveCustomProgress(extra={}){
  const map=progressMap(),key=String(activeBook.id),old=map[key]||{},chapterProgress={...(old.chapterProgress||{})};
  if(extra.percent!==undefined)chapterProgress[activeChapter]=Number(extra.percent)||0;
  map[key]={...old,...extra,...(Number(extra.percent)>=100?{finished:true,finishedAt:old.finishedAt||Date.now()}:{}),chapterIndex:activeChapter,chapterProgress,chapterTitle:activeBook.chapters?.[activeChapter]?.title||("Chapter "+(activeChapter+1)),lastRead:Date.now()};
- writeJSON(PROGRESS_KEY,map);renderPrivateShelf();renderContinue();renderLibrary();renderProof();
+ writeJSON(PROGRESS_KEY,map);renderPrivateShelf();renderContinue();renderLibrary();renderLists();renderProof();
 }
 function setChapter(index){
  const count=activeBook?.chapters?.length||0;if(index<0||index>=count)return;
@@ -322,7 +342,7 @@ function saveHighlight(){
  const item={bookId:String(activeBook.id),bookTitle:activeBook.title,chapterIndex:activeChapter,text:activeSelection.text,createdAt:Date.now()};
  try{const mark=document.createElement("mark");mark.className="reader-highlight";activeSelection.range.surroundContents(mark)}catch{const mark=document.createElement("mark");mark.className="reader-highlight";try{mark.appendChild(activeSelection.range.extractContents());activeSelection.range.insertNode(mark)}catch{}}
  const list=getHighlights();list.push(item);writeJSON(HIGHLIGHTS_KEY,list);
- $("reader-selection-menu").hidden=true;window.getSelection()?.removeAllRanges();activeSelection=null;renderLibrary();toast("Passage highlighted and saved.")
+ $("reader-selection-menu").hidden=true;window.getSelection()?.removeAllRanges();activeSelection=null;renderLibrary();renderLists();toast("Passage highlighted and saved.")
 }
 function openNote(){
  if(!activeSelection)return;$("reader-selection-menu").hidden=true;$("reader-note-text").value="";$("reader-note-popover").hidden=false;$("reader-note-text").focus();openReadingControls()
@@ -330,7 +350,7 @@ function openNote(){
 function saveNote(){
  if(!activeSelection||!activeBook)return;const note=$("reader-note-text").value.trim();if(!note){readerToast("Add a thought before saving.");return}
  const list=getNotes();list.push({bookId:String(activeBook.id),bookTitle:activeBook.title,chapterIndex:activeChapter,text:activeSelection.text,note,createdAt:Date.now()});writeJSON(NOTES_KEY,list);
- $("reader-note-popover").hidden=true;$("reader-selection-menu").hidden=true;window.getSelection()?.removeAllRanges();activeSelection=null;renderLibrary();readerToast("Your note is saved beside this passage.")
+ $("reader-note-popover").hidden=true;$("reader-selection-menu").hidden=true;window.getSelection()?.removeAllRanges();activeSelection=null;renderLibrary();renderLists();readerToast("Your note is saved beside this passage.")
 }
 function onReaderChapterRendered(book,index){
  if(book){activeBook=book;readerSource="published";activeChapter=Number(index)||0;fillChapterSelect();const p=bookProgress(book),pct=Number(p.chapterProgress?.[activeChapter]??p.percent)||0;$("reader-progress-slider").value=pct;updatePageCounter(pct);updateBookmarkButton();applyHighlights();startReadingSession()}
@@ -344,12 +364,13 @@ function resetReader(){
 }
 function handlePinAndOpen(e){
  const pin=e.target.closest("[data-pin-book]");if(pin){e.preventDefault();e.stopPropagation();togglePin(pin.dataset.pinBook);return true}
+ const remove=e.target.closest("[data-list-remove]");if(remove){e.preventDefault();e.stopPropagation();toggleSaved(remove.dataset.listRemove);renderLists();return true}
  const open=e.target.closest("[data-open-book]");if(open){const book=findBook(open.dataset.openBook);bookToReader(book);return true}
  return false
 }
 function init(){
  $("sanctuary-year").textContent=new Date().getFullYear();
- renderPrivateShelf();renderContinue();renderLibrary();setGenre("Classics");renderProof();updateStreakModal();
+ renderPrivateShelf();renderContinue();renderLibrary();setGenre("Classics");renderLists();renderProof();updateStreakModal();
  const initial=hoveredBook||currentBook();updateCurrentCard(initial);
  $("start-reading").addEventListener("click",()=>bookToReader(currentBook()));
  $("current-resume").addEventListener("click",()=>bookToReader(hoveredBook||currentBook()));
@@ -374,6 +395,7 @@ function init(){
  document.querySelectorAll("[data-view]").forEach(btn=>btn.addEventListener("click",()=>{libraryView=btn.dataset.view;document.querySelectorAll("[data-view]").forEach(b=>{const on=b===btn;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});renderLibrary()}));
  document.querySelectorAll("[data-genre]").forEach(btn=>btn.addEventListener("click",()=>setGenre(btn.dataset.genre)));
  document.querySelectorAll("[data-genre-room]").forEach(btn=>btn.addEventListener("click",()=>setGenre(btn.dataset.genreRoom)));
+ document.querySelectorAll("[data-list-tab]").forEach(btn=>btn.addEventListener("click",()=>{listTab=btn.dataset.listTab;document.querySelectorAll("[data-list-tab]").forEach(x=>x.classList.toggle("active",x===btn));renderLists()}));
  $("reader-chapter-select").addEventListener("change",e=>{const ix=Number(e.target.value);if(readerSource==="published")window.CLICKERS_STORE?.setChapter?.(ix);else setChapter(ix)});
  $("reader-progress-slider").addEventListener("input",e=>progressForReader(e.target.value));
  $("prevChapter").addEventListener("click",()=>{if(readerSource==="custom")setChapter(activeChapter-1)});
