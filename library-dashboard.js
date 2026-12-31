@@ -171,6 +171,7 @@ function setGenre(genre){
    const pinned=pins().includes(String(b.id));return '<article class="library-book-card"><button class="library-card-cover" data-open-book="'+esc(b.id)+'" type="button" aria-label="Read '+esc(b.title)+'">'+coverHtml(b)+'</button><div class="library-card-meta"><span>'+esc(b.genre||genre)+'</span><span>CURATED</span></div><h3>'+esc(b.title)+'</h3><p>By '+esc(b.author||"Clickers author")+'</p><div class="library-card-actions"><button type="button" data-open-book="'+esc(b.id)+'">Read preview →</button><button type="button" data-pin-book="'+esc(b.id)+'">'+(pinned?"✓ Pinned":"＋ Pin to shelf")+'</button></div></article>';
  }).join(""):'<div class="library-empty"><strong>This wing is still being arranged.</strong><p>New titles will appear here as they are published.</p></div>';
  document.body.dataset.wing=genre.toLowerCase().replace(/[^a-z]+/g,"-");
+ window.ClickersLibraryScene?.setGenre?.(genre);
 }
 function renderPrivateShelf(){
  const books=pins().map(findBook).filter(Boolean).slice(0,7);
