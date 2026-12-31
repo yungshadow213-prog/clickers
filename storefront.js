@@ -140,10 +140,11 @@ function renderChapter(){
 }
 function updateReaderTheme(theme){
  const panel=document.querySelector(".reader-panel");if(!panel)return;
+ const mode=["paper","warm"].includes(theme)?theme:"warm";
  panel.classList.remove("reader-theme-paper","reader-theme-warm","reader-theme-night");
- panel.classList.add("reader-theme-"+(theme||"paper"));
- const prefs=readStore(PREF_KEY,{});prefs.theme=theme||"paper";writeStore(PREF_KEY,prefs);
- document.querySelectorAll("[data-reader-theme]").forEach(btn=>btn.classList.toggle("active",btn.dataset.readerTheme===(theme||"paper")));
+ panel.classList.add("reader-theme-"+mode);
+ const prefs=readStore(PREF_KEY,{});prefs.theme=mode;writeStore(PREF_KEY,prefs);
+ document.querySelectorAll("[data-reader-theme]").forEach(btn=>btn.classList.toggle("active",btn.dataset.readerTheme===mode));
 }
 function updateReaderSize(delta){
  readerFontSize=Math.min(27,Math.max(15,readerFontSize+delta));
