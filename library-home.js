@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const safeCover=value=>{const s=String(value||"").trim();return /^https?:\/\//i.test(s)||(s&&!/^(?:data:|javascript:|\/\/)/i.test(s))?"./"+s.replace(/^\.\//,""):"";};
+const safeCover=value=>{const s=String(value||"").trim();if(/^https?:\\/\\//i.test(s))return s;if(!s||/^(?:data:|javascript:|\\/\\/)/i.test(s))return "";return "./"+s.replace(/^\\.\\//,"");};
 const palette=[["#76513a","#27211d"],["#485b5c","#1a2528"],["#76504e","#291c23"],["#6d684a","#27281e"],["#4d4b69","#1d1d2c"],["#765d3e","#2a2118"]];
 let catalogue=[];
 function renderShelf(){const node=$("cw-shelf-books");if(!node)return;
