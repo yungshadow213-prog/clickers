@@ -92,6 +92,8 @@ function updateActivity(){
   const pct=progressPercent({...last.progress,bookId:book.id});
   $("cl-current-percent").textContent=pct+"%";
   $("cl-current-progress-fill").style.width=pct+"%";
+  const coverNode=document.querySelector(".cl-current-cover");
+  if(coverNode){const cover=book.cover||book.cover_path||"";coverNode.style.setProperty("--cover-a",colorsFor(book)[0]);coverNode.style.setProperty("--cover-b",colorsFor(book)[1]);coverNode.innerHTML=cover?'<img src="'+esc(cover)+'" alt="Cover of '+esc(book.title)+'">':'<span>'+esc(book.shortTitle||book.title)+'</span><small>'+esc(book.author||"")+'</small>';}
  }else if($("cl-current-title")){
   $("cl-current-title").textContent="A story is waiting";$("cl-current-author").textContent="Choose a book to begin";
   $("cl-current-chapter").textContent="Your reading desk";$("cl-current-percent").textContent="Ready";$("cl-current-progress-fill").style.width="0%";
@@ -190,7 +192,7 @@ function writeProgress(extra={}){
  if(!activeBook)return;
  const map=progressMap(),old=map[String(activeBook.id)]||{},ch=(activeBook.chapters||[])[activeChapter];
  map[String(activeBook.id)]={...old,...extra,chapterIndex:activeChapter,chapterTitle:ch?.title||("Chapter "+(activeChapter+1)),lastRead:Date.now()};
- writeJSON(PROGRESS_KEY,map);updateActivity();
+ writeJSON(PROGRESS_KEY,map);updateActivity();renderContinue();
 }
 function updatePageCount(percent=0){
  const n=$("cl-page-count");if(!n)return;
@@ -217,7 +219,7 @@ function setReaderProgress(value){
   const map=progressMap(),id=String(activeBook.id),old=map[id]||{};
   map[id]={...old,percent:pct,chapterIndex:activeChapter,chapterTitle:old.chapterTitle||("Chapter "+(activeChapter+1)),lastRead:Date.now()};writeJSON(PROGRESS_KEY,map);updateActivity();
  }
- $("readerProgress").textContent=Math.round(pct)+"% of this chapter";$("cl-progress-slider").value=pct;updatePageCount(pct);
+ $("readerProgress").textContent=Math.round(pct)+"% of this chapter";$("cl-progress-slider").value=pct;updatePageCount(pct);renderContinue();
 }
 function markReadingDay(){
  const days=readJSON(DAYS_KEY,[]),today=new Date().toISOString().slice(0,10);
@@ -257,7 +259,7 @@ function resetReaderState(){
  clearInterval(minuteTimer);clearTimeout(hideTimer);activeBook=null;readerMode="";activeSelection=null;
  $("cl-selection-menu").hidden=true;$("cl-note-composer").hidden=true;
  const shell=document.querySelector(".cl-reader-shell");shell?.classList.remove("controls-hidden");
- updateActivity();
+ renderContinue();updateActivity();
 }
 function toggleBookmark(){
  if(!activeBook)return;
@@ -401,9 +403,10 @@ window.addEventListener("clickers:catalogue-ready",event=>{
 });
 window.addEventListener("clickers:reader-opened",e=>syncReaderFromStore(e.detail?.book,e.detail?.chapterIndex));
 window.addEventListener("clickers:chapter-rendered",e=>{
- if(readerMode==="store"){activeBook=e.detail?.book||activeBook;activeChapter=Number(e.detail?.chapterIndex)||0;populateChapterSelect();syncStoreReaderProgress();applyStoredHighlights();showReaderControls()}
+ if(readerMode==="store"){activeBook=e.detail?.book||activeBook;activeChapter=Number(e.detail?.chapterIndex)||0;populateChapterSelect();syncStoreReaderProgress();applyStoredHighlights();renderContinue();updateActivity();showReaderControls()}
 });
 window.addEventListener("clickers:reader-closed",resetReaderState);
+window.addEventListener("clickers:saved-updated",()=>{renderContinue();updateActivity()});
 window.addEventListener("storage",e=>{if([PROGRESS_KEY,SAVED_KEY,HIGHLIGHTS_KEY].includes(e.key)){renderContinue();updateActivity()}});
 makeDust();initEvents();
 if(window.CLICKERS_STORE?.getBooks)publishedBooks=window.CLICKERS_STORE.getBooks().map(b=>({...b,source:"published",colors:["#70563f","#27303b"]}));
