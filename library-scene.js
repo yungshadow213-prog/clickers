@@ -1,135 +1,139 @@
 import * as THREE from "three";
 
-const canvas=document.getElementById("cl-shelf-scene");
+const canvas=document.getElementById("private-shelf-scene");
 if(canvas){
-  const prefersReduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let renderer,scene,camera,raf=0,ready=false,genre="classics";
-  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(9,9),interactive=[],clock=new THREE.Clock();
-  const targetCamera=new THREE.Vector3(0,1.45,8.2),cameraLook=new THREE.Vector3(0,.05,0);
-  const groups=[];
-  const palettes={
-    classics:{ambient:0xc5a67a,key:0xffd28a,fill:0x896449,fog:0x1a1e2b},
-    fantasy:{ambient:0x7fbb91,key:0x9fe5a7,fill:0x397d60,fog:0x182820},
-    mystery:{ambient:0x8ba8c5,key:0xa8d4eb,fill:0x536f93,fog:0x182532},
-    romance:{ambient:0xc59aa1,key:0xf4c9ae,fill:0x986c7c,fog:0x2a1d29},
-    scifi:{ambient:0x9d9bd6,key:0x9cbcff,fill:0x766bb0,fog:0x1b1b37},
-    nonfiction:{ambient:0xc6b68b,key:0xffd69c,fill:0x92744e,fog:0x252019}
-  };
-  const books=[
-    {id:"classic-pride",title:"Pride and Prejudice",author:"Jane Austen",color:"#71523b"},
-    {id:"classic-frankenstein",title:"Frankenstein",author:"Mary Shelley",color:"#385b58"},
-    {id:"classic-alice",title:"Alice's Adventures in Wonderland",author:"Lewis Carroll",color:"#506b83"},
-    {id:"classic-dorian",title:"The Picture of Dorian Gray",author:"Oscar Wilde",color:"#584052"},
-    {id:"classic-dracula",title:"Dracula",author:"Bram Stoker",color:"#633c42"},
-    {id:"classic-sherlock",title:"The Adventures of Sherlock Holmes",author:"Arthur Conan Doyle",color:"#766348"},
-    {id:"classic-wilde",title:"The Canterville Ghost",author:"Oscar Wilde",color:"#5d6c55"}
-  ];
-  const makeTexture=(draw,w=512,h=512)=>{
-    const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");draw(ctx,w,h);
-    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
-  };
-  const woodTexture=makeTexture((ctx,w,h)=>{
-    const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#765034");g.addColorStop(.45,"#503625");g.addColorStop(1,"#2b211d");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    for(let i=0;i<110;i++){const y=Math.random()*h;ctx.strokeStyle=i%3?"rgba(222,170,103,.09)":"rgba(18,13,12,.20)";ctx.lineWidth=Math.random()*2+.3;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.24,y-10,w*.58,y+12,w,y+(Math.random()-.5)*8);ctx.stroke()}
-    for(let i=0;i<18;i++){const x=Math.random()*w,y=Math.random()*h;ctx.strokeStyle="rgba(225,177,112,.08)";ctx.beginPath();ctx.ellipse(x,y,18+Math.random()*30,3+Math.random()*5,Math.random(),0,Math.PI*2);ctx.stroke()}
-  },512,256);
-  const makeCoverTexture=(book,index)=>{
-    return makeTexture((ctx,w,h)=>{
-      const base=new THREE.Color(book.color);const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,base.clone().offsetHSL(.025,.02,.13).getStyle());g.addColorStop(.55,base.getStyle());g.addColorStop(1,base.clone().offsetHSL(-.015,-.02,-.16).getStyle());ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-      ctx.strokeStyle="rgba(230,194,130,.68)";ctx.lineWidth=3;ctx.strokeRect(22,22,w-44,h-44);ctx.strokeStyle="rgba(230,194,130,.25)";ctx.lineWidth=1;ctx.strokeRect(30,30,w-60,h-60);
-      ctx.beginPath();ctx.arc(w/2,h*.27,50,0,Math.PI*2);ctx.strokeStyle="rgba(230,194,130,.28)";ctx.lineWidth=2;ctx.stroke();
-      ctx.beginPath();ctx.moveTo(w*.24,h*.27);ctx.lineTo(w*.76,h*.27);ctx.stroke();
-      ctx.fillStyle="#e8cf9e";ctx.textAlign="center";ctx.font="500 17px Georgia";ctx.fillText("CLICKERS CLASSICS",w/2,h*.13);
-      const words=book.title.split(" ");let lines=[],line="";
-      ctx.font="500 39px Georgia";
-      words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>w*.7&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);
-      const start=h*.49-(lines.length-1)*23;
-      ctx.font="500 39px Georgia";lines.forEach((str,i)=>ctx.fillText(str,w/2,start+i*47));
-      ctx.fillStyle="#d9bd8d";ctx.font="italic 24px Georgia";ctx.fillText(book.author,w/2,h*.84);
-      ctx.fillStyle="rgba(236,205,150,.52)";ctx.fillRect(w*.37,h*.91,w*.26,2);
-      ctx.fillStyle="rgba(255,239,203,.08)";ctx.fillRect(0,0,18,h);
-    },384,512);
-  };
-  const makeSpineTexture=book=>makeTexture((ctx,w,h)=>{
-    const g=ctx.createLinearGradient(0,0,w,0);g.addColorStop(0,"#201a19");g.addColorStop(.28,"#ad8046");g.addColorStop(.48,"#593b2b");g.addColorStop(1,"#241d1d");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    ctx.strokeStyle="rgba(232,196,131,.55)";ctx.lineWidth=3;ctx.strokeRect(7,8,w-14,h-16);
-    ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);ctx.fillStyle="#ecd29a";ctx.textAlign="center";ctx.font="500 25px Georgia";ctx.fillText(book.title.slice(0,30),0,6);ctx.restore();
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let renderer,scene,camera,raf=0,observer,hoveredId=null,bookGroups=[],bookMeshes=[];
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(9,9),clock=new THREE.Clock();
+ const cameraTarget=new THREE.Vector3(0,1.3,7.8),lookTarget=new THREE.Vector3(0,.05,0);
+ let shelfBooks=[];
+ const coverColors=[["#8D9B81","#405747"],["#BA907E","#765047"],["#667A7E","#384A50"],["#A88867","#5D4938"],["#9A7778","#533D42"],["#93886D","#50523F"]];
+ const colorFor=(book,index)=>book.color||coverColors[index%coverColors.length][0];
+ const color2For=(book,index)=>book.color2||coverColors[index%coverColors.length][1];
+ const texture=(draw,w=512,h=512)=>{
+  const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");draw(ctx,w,h);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+ };
+ const woodTexture=texture((ctx,w,h)=>{
+  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#E8D3B2");g.addColorStop(.2,"#D8BB92");g.addColorStop(.55,"#C7A47A");g.addColorStop(1,"#B88F64");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  for(let i=0;i<90;i++){const y=Math.random()*h;ctx.strokeStyle=i%4?"rgba(105,75,45,.08)":"rgba(255,249,231,.24)";ctx.lineWidth=.4+Math.random()*1.2;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.3,y-5,w*.63,y+7,w,y+(Math.random()-.5)*5);ctx.stroke()}
+  for(let i=0;i<13;i++){const x=Math.random()*w,y=Math.random()*h;ctx.strokeStyle="rgba(132,95,58,.08)";ctx.beginPath();ctx.ellipse(x,y,16+Math.random()*26,2+Math.random()*4,Math.random(),0,Math.PI*2);ctx.stroke()}
+ },512,256);
+ const woodMat=new THREE.MeshStandardMaterial({map:woodTexture,roughness:.72,metalness:0});
+ const brassMat=new THREE.MeshStandardMaterial({color:0xB99A67,metalness:.64,roughness:.34});
+ const pageMat=new THREE.MeshStandardMaterial({color:0xE9DEC9,roughness:.94});
+ const makeCover=(book,index)=>{
+  const a=colorFor(book,index),b=color2For(book,index);
+  return texture((ctx,w,h)=>{
+   const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,a);grad.addColorStop(1,b);ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+   ctx.fillStyle="rgba(255,244,224,.06)";ctx.fillRect(0,0,w,h);
+   ctx.strokeStyle="rgba(235,216,181,.8)";ctx.lineWidth=3;ctx.strokeRect(18,18,w-36,h-36);ctx.lineWidth=1;ctx.strokeStyle="rgba(238,218,182,.3)";ctx.strokeRect(27,27,w-54,h-54);
+   ctx.beginPath();ctx.arc(w/2,h*.28,55,0,Math.PI*2);ctx.strokeStyle="rgba(240,220,185,.48)";ctx.lineWidth=2;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(w*.31,h*.28);ctx.lineTo(w*.69,h*.28);ctx.stroke();
+   ctx.fillStyle="#F5E9D1";ctx.textAlign="center";ctx.font="500 16px Georgia";ctx.fillText((book.author||"CLICKERS").toUpperCase().slice(0,24),w/2,h*.13);
+   const words=String(book.title||"A story").split(/\s+/),lines=[];let line="";
+   ctx.font="500 33px Georgia";words.forEach(word=>{const next=line?line+" "+word:word;if(ctx.measureText(next).width>w*.72&&line){lines.push(line);line=word}else line=next});if(line)lines.push(line);
+   const size=lines.length>3?26:33;ctx.font="500 "+size+"px Georgia";const start=h*.54-(lines.length-1)*22;
+   lines.slice(0,4).forEach((text,i)=>ctx.fillText(text,w/2,start+i*43));
+   ctx.fillStyle="#EBD8B6";ctx.font="italic 19px Georgia";ctx.fillText(book.author||"Clickers",w/2,h*.85);
+   ctx.fillStyle="rgba(243,223,190,.5)";ctx.fillRect(w*.39,h*.91,w*.22,2);
+   for(let i=0;i<65;i++){const x=Math.random()*w,y=Math.random()*h;ctx.fillStyle="rgba(255,248,229,"+(Math.random()*.055)+")";ctx.fillRect(x,y,1,1)}
+  },384,512);
+ };
+ const makeSpine=(book,index)=>{
+  const base=colorFor(book,index);
+  return texture((ctx,w,h)=>{
+   const g=ctx.createLinearGradient(0,0,w,0);g.addColorStop(0,"#81674C");g.addColorStop(.18,"#E3D0AF");g.addColorStop(.31,base);g.addColorStop(1,color2For(book,index));ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   ctx.strokeStyle="rgba(235,215,178,.75)";ctx.lineWidth=2;ctx.strokeRect(7,8,w-14,h-16);
+   ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);ctx.fillStyle="#F5E9D2";ctx.textAlign="center";ctx.font="500 19px Georgia";ctx.fillText(String(book.title||"").slice(0,30),0,6);ctx.restore();
+   ctx.fillStyle="rgba(246,230,199,.75)";ctx.fillRect(w*.33,h*.13,w*.34,2);ctx.fillRect(w*.33,h*.87,w*.34,2);
   },128,512);
-  const material=(color,roughness=.7,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-  try{
-    renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-    scene=new THREE.Scene();scene.fog=new THREE.Fog(0x1a1e2b,8,17);
-    camera=new THREE.PerspectiveCamera(34,1,.1,80);camera.position.copy(targetCamera);camera.lookAt(cameraLook);
-    const ambient=new THREE.AmbientLight(0x8f9bb0,1.42);scene.add(ambient);
-    const spot=new THREE.SpotLight(0xffd28a,85,20,Math.PI/3,.66,1.1);spot.position.set(-.2,5.8,4.1);spot.target.position.set(0,-.6,0);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);scene.add(spot,spot.target);
-    const fill=new THREE.PointLight(0x896449,16,11);fill.position.set(3,1.8,4);scene.add(fill);
-    const cool=new THREE.PointLight(0x687ba8,7,12);cool.position.set(-4,1.4,-1);scene.add(cool);
-    const wall=new THREE.Mesh(new THREE.PlaneGeometry(10,5),new THREE.MeshStandardMaterial({color:0x182033,roughness:.96,metalness:.02}));wall.position.set(0,.6,-1.2);scene.add(wall);
-    const shelfMat=new THREE.MeshStandardMaterial({map:woodTexture,roughness:.75,metalness:.04});
-    const shelf=new THREE.Mesh(new THREE.BoxGeometry(8.3,.22,1.32),shelfMat);shelf.position.set(0,-1.36,0);shelf.castShadow=false;shelf.receiveShadow=true;scene.add(shelf);
-    const frontEdge=new THREE.Mesh(new THREE.BoxGeometry(8.35,.095,.085),new THREE.MeshStandardMaterial({color:0x966b42,roughness:.52,metalness:.16}));frontEdge.position.set(0,-1.30,.69);scene.add(frontEdge);
-    const inlay=new THREE.Mesh(new THREE.BoxGeometry(8.15,.012,.012),new THREE.MeshStandardMaterial({color:0xd3a55e,metalness:.6,roughness:.3,emissive:0x3d2310}));inlay.position.set(0,-1.245,.74);scene.add(inlay);
-    const topShelf=new THREE.Mesh(new THREE.BoxGeometry(8.3,.13,1.2),shelfMat);topShelf.position.set(0,1.92,-.12);scene.add(topShelf);
-    const sideLeft=new THREE.Mesh(new THREE.BoxGeometry(.18,3.35,1.25),shelfMat);sideLeft.position.set(-4.02,.25,-.08);scene.add(sideLeft);
-    const sideRight=sideLeft.clone();sideRight.position.x=4.02;scene.add(sideRight);
-    const bookPositions=[-3.35,-2.42,-1.52,-.55,.43,1.42,2.42,3.31];
-    books.forEach((book,index)=>{
-      const w=.56+((index%3)*.035),h=1.06+((index*37)%5)*.105,d=.24;
-      const front=makeCoverTexture(book,index),spine=makeSpineTexture(book);
-      const page=material(0xe6d7bb,.9,0),side=material(book.color,.78,.03),back=material(0x2c2524,.82,.02);
-      const mats=[page,new THREE.MeshStandardMaterial({map:spine,roughness:.62,metalness:.12}),page,page,new THREE.MeshStandardMaterial({map:front,roughness:.76,metalness:.05}),back];
-      const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);mesh.castShadow=true;mesh.receiveShadow=true;
-      const group=new THREE.Group();group.add(mesh);
-      const gilding=new THREE.Mesh(new THREE.BoxGeometry(.006,h*.82,.008),new THREE.MeshStandardMaterial({color:0xd3aa67,metalness:.62,roughness:.26,emissive:0x301a08}));gilding.position.set(-w*.43,0,d/2+.01);group.add(gilding);
-      group.position.set(bookPositions[index],-1.245+h/2+.04,.08);
-      group.rotation.y=(index%2?-.055:.045);group.rotation.z=(index%3===0?-.025:index%3===1?.014:0);
-      group.userData={bookId:book.id,baseY:group.position.y,phase:index*.77,hover:false,baseRotation:group.rotation.y};
-      mesh.userData.bookId=book.id;interactive.push(mesh);groups.push(group);scene.add(group);
-    });
-    const dustCount=180,positions=new Float32Array(dustCount*3),speeds=new Float32Array(dustCount);
-    for(let i=0;i<dustCount;i++){positions[i*3]=(Math.random()-.5)*8.2;positions[i*3+1]=Math.random()*4.3-1.4;positions[i*3+2]=(Math.random()-.5)*2.1;speeds[i]=.12+Math.random()*.4}
-    const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute("position",new THREE.BufferAttribute(positions,3));
-    const dustMat=new THREE.PointsMaterial({color:0xe7ba72,size:.026,transparent:true,opacity:.68,depthWrite:false,sizeAttenuation:true});
-    const dust=new THREE.Points(dustGeo,dustMat);scene.add(dust);
-    const ambientMaterial=ambient.material,clockStart=clock.getElapsedTime();
-    function resize(){const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix()}
-    const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
-    const pick=(x,y)=>{
-      const rect=canvas.getBoundingClientRect();pointer.x=((x-rect.left)/rect.width)*2-1;pointer.y=-((y-rect.top)/rect.height)*2+1;
-      raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(interactive,false);return hits.length?hits[0].object.userData.bookId:null;
-    };
-    let hovered=null;
-    canvas.addEventListener("pointermove",e=>{
-      const hit=pick(e.clientX,e.clientY);hovered=hit;
-      canvas.style.cursor=hit?"pointer":"grab";
-      groups.forEach(g=>g.userData.hover=g.userData.bookId===hit);
-      const dx=(e.clientX-window.innerWidth/2)/window.innerWidth,dy=(e.clientY-window.innerHeight/2)/window.innerHeight;
-      targetCamera.x=dx*.7;targetCamera.y=1.45-dy*.24;targetCamera.z=8.2;
-    });
-    canvas.addEventListener("pointerleave",()=>{hovered=null;groups.forEach(g=>g.userData.hover=false);canvas.style.cursor="grab";targetCamera.set(0,1.45,8.2)});
-    canvas.addEventListener("click",e=>{const hit=pick(e.clientX,e.clientY);if(hit)window.dispatchEvent(new CustomEvent("cl:inspect-book",{detail:{id:hit}}))});
-    function setGenre(type){
-      genre=palettes[type]?type:"classics";const p=palettes[genre];
-      ambient.color.setHex(p.ambient);spot.color.setHex(p.key);fill.color.setHex(p.fill);scene.fog.color.setHex(p.fog);
-      dustMat.color.setHex(genre==="fantasy"?0x9fe2a2:genre==="mystery"?0xbad8ee:genre==="scifi"?0xc4b8ff:0xe7ba72);
-    }
-    function animate(){
-      raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();
-      if(!prefersReduced){
-        groups.forEach(g=>{const hover=g.userData.hover;const targetScale=hover?1.045:1;g.scale.lerp(new THREE.Vector3(targetScale,targetScale,targetScale),.08);g.position.y=g.userData.baseY+Math.sin(t*.8+g.userData.phase)*.012+(hover ? .035 : 0);g.rotation.y+=((g.userData.baseRotation+(hover?-.055:0))-g.rotation.y)*.08});
-        const attr=dust.geometry.attributes.position;for(let i=0;i<dustCount;i++){let y=attr.array[i*3+1]+speeds[i]*.003;if(y>2.8)y=-1.5;attr.array[i*3+1]=y;}attr.needsUpdate=true;
-        camera.position.lerp(new THREE.Vector3(targetCamera.x,targetCamera.y,targetCamera.z),.035);camera.lookAt(cameraLook);
-        spot.intensity=genre==="classics"?85:genre==="fantasy"?72:genre==="mystery"?64:78;
-      }
-      renderer.render(scene,camera);
-    }
-    setGenre("classics");animate();ready=true;
-    window.ClickersLibraryScene={setGenre,dispose:()=>{cancelAnimationFrame(raf);observer.disconnect();renderer.dispose()}};
-  }catch(error){
-    console.warn("Three.js shelf could not initialize; using the CSS shelf fallback.",error);
-    const ctx=canvas.getContext("2d");
-    if(ctx){const draw=()=>{const w=canvas.width=canvas.clientWidth*devicePixelRatio,h=canvas.height=canvas.clientHeight*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);const cw=canvas.clientWidth,ch=canvas.clientHeight;ctx.clearRect(0,0,cw,ch);const shelfY=ch*.79;ctx.fillStyle="#4e3324";ctx.fillRect(cw*.06,shelfY,cw*.88,18);ctx.fillStyle="#b68b52";ctx.fillRect(cw*.06,shelfY,cw*.88,2);const colors=["#73503b","#385b58","#506b83","#584052","#633c42","#766348"];books.forEach((b,i)=>{const bw=cw*.08,bh=ch*(.43+(i%3)*.08),x=cw*(.1+i*.115),y=shelfY-bh;ctx.fillStyle=colors[i%colors.length];ctx.fillRect(x,y,bw,bh);ctx.strokeStyle="rgba(240,206,145,.55)";ctx.strokeRect(x+4,y+5,bw-8,bh-10);ctx.fillStyle="#eddbb8";ctx.font="12px Georgia";ctx.textAlign="center";ctx.fillText(b.title.slice(0,14),x+bw/2,y+bh*.56)});};draw();window.addEventListener("resize",draw);}
-    window.ClickersLibraryScene={setGenre:()=>{}};
+ };
+ const addBrassBookend=x=>{
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(.08,.43,.31),brassMat);plate.position.set(x,-.99,.03);plate.castShadow=true;scene.add(plate);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.42,.065,.38),brassMat);foot.position.set(x+Math.sign(x)*.17,-1.17,.15);foot.castShadow=true;scene.add(foot);
+  const brace=new THREE.Mesh(new THREE.BoxGeometry(.07,.27,.07),brassMat);brace.position.set(x+Math.sign(x)*.14,-1.1,.17);brace.rotation.z=Math.sign(x)*-.45;scene.add(brace);
+ };
+ const clearBooks=()=>{
+  bookGroups.forEach(group=>{scene.remove(group);group.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})});
+  bookGroups=[];bookMeshes=[];
+ };
+ const buildBook=(book,index,count)=>{
+  const width=.43+((index%3)*.035),height=1.26+((index*31)%4)*.07,depth=.23;
+  const coverTexture=makeCover(book,index),spineTexture=makeSpine(book,index);
+  const frontMat=new THREE.MeshStandardMaterial({map:coverTexture,roughness:.88,metalness:0});
+  const spineMat=new THREE.MeshStandardMaterial({map:spineTexture,roughness:.78,metalness:.12});
+  const mats=[pageMat,spineMat,pageMat,pageMat,frontMat,new THREE.MeshStandardMaterial({color:0xD5C4A8,roughness:.94})];
+  const bookMesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),mats);bookMesh.castShadow=true;bookMesh.receiveShadow=true;bookMesh.userData.bookId=book.id;
+  const group=new THREE.Group();group.add(bookMesh);
+  const goldRule=new THREE.Mesh(new THREE.BoxGeometry(.006,height*.8,.006),brassMat);goldRule.position.set(-width*.44,0,depth/2+.012);group.add(goldRule);
+  const gap=.12,span=Math.min(5.4,count*(width+gap)),start=-span/2+width/2;
+  const x=start+index*(width+gap);
+  group.position.set(x,-1.17+height/2+.025,.08);
+  group.rotation.y=index%2?-.035:.045;group.rotation.z=index%3===0?-.018:0;
+  group.userData={bookId:book.id,baseY:group.position.y,baseRotation:group.rotation.y,phase:index*.81,hover:false};
+  bookMesh.userData.bookId=book.id;bookGroups.push(group);bookMeshes.push(bookMesh);scene.add(group);
+ };
+ const setBooks=books=>{
+  const list=(Array.isArray(books)?books:[]).slice(0,7);
+  shelfBooks=list;
+  clearBooks();
+  list.forEach((book,index)=>buildBook(book,index,list.length));
+  if(list.length){
+   const totalWidth=Math.min(5.4,list.length*.6);
+   leftBookend.position.x=-totalWidth/2-.29;rightBookend.position.x=totalWidth/2+.29;
   }
+ };
+ try{
+  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.42;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(31,1,.1,60);camera.position.set(0,1.24,7.8);camera.lookAt(0,-.03,0);
+  scene.add(new THREE.HemisphereLight(0xFFF7E8,0xA99172,2.1));
+  const ambient=new THREE.AmbientLight(0xFFF3DE,.9);scene.add(ambient);
+  const sunlight=new THREE.DirectionalLight(0xFFF1D7,3.6);sunlight.position.set(-3.8,5,4.7);sunlight.castShadow=true;sunlight.shadow.mapSize.set(1024,1024);sunlight.shadow.camera.left=-5;sunlight.shadow.camera.right=5;sunlight.shadow.camera.top=4;sunlight.shadow.camera.bottom=-3;sunlight.shadow.bias=-.0003;scene.add(sunlight);
+  const bounce=new THREE.PointLight(0xF2D7AE,1.5,12);bounce.position.set(3,2.1,3);scene.add(bounce);
+  const shelfTop=new THREE.Mesh(new THREE.BoxGeometry(6.5,.15,.85),woodMat);shelfTop.position.set(0,-1.23,0);shelfTop.receiveShadow=true;shelfTop.castShadow=true;scene.add(shelfTop);
+  const frontLip=new THREE.Mesh(new THREE.BoxGeometry(6.53,.07,.07),new THREE.MeshStandardMaterial({color:0xB58F67,roughness:.62}));frontLip.position.set(0,-1.16,.44);frontLip.castShadow=true;scene.add(frontLip);
+  const brassInlay=new THREE.Mesh(new THREE.BoxGeometry(6.25,.012,.012),brassMat);brassInlay.position.set(0,-1.12,.48);scene.add(brassInlay);
+  const leftBookend=new THREE.Group(),rightBookend=new THREE.Group();scene.add(leftBookend,rightBookend);
+  const bookendShape=()=>{
+   const vertical=new THREE.Mesh(new THREE.BoxGeometry(.055,.42,.24),brassMat);vertical.position.set(0,-.95,0);vertical.castShadow=true;
+   const base=new THREE.Mesh(new THREE.BoxGeometry(.36,.055,.32),brassMat);base.position.set(.15,-1.16,.11);base.castShadow=true;
+   const fillet=new THREE.Mesh(new THREE.TorusGeometry(.08,.018,7,18,Math.PI/2),brassMat);fillet.rotation.y=Math.PI/2;fillet.position.set(.03,-1.12,.06);
+   const g=new THREE.Group();g.add(vertical,base,fillet);return g;
+  };
+  const leftGeo=bookendShape();leftBookend.add(leftGeo);leftBookend.position.x=-2.9;
+  const rightGeo=bookendShape();rightBookend.add(rightGeo);rightBookend.scale.x=-1;rightBookend.position.x=2.9;
+  const dustN=90,pos=new Float32Array(dustN*3),speed=new Float32Array(dustN);
+  for(let i=0;i<dustN;i++){pos[i*3]=(Math.random()-.5)*6.8;pos[i*3+1]=Math.random()*3-.8;pos[i*3+2]=(Math.random()-.5)*1.2;speed[i]=.1+Math.random()*.25}
+  const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  const dustMat=new THREE.PointsMaterial({color:0xD9B98D,size:.012,transparent:true,opacity:.42,depthWrite:false});const dust=new THREE.Points(dustGeo,dustMat);scene.add(dust);
+  const resize=()=>{const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix()};
+  observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+  const pick=(x,y)=>{const rect=canvas.getBoundingClientRect();pointer.x=(x-rect.left)/rect.width*2-1;pointer.y=-((y-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(bookMeshes,false);return hits[0]?.object?.userData?.bookId||null};
+  canvas.addEventListener("pointermove",e=>{
+   const id=pick(e.clientX,e.clientY);if(id!==hoveredId){hoveredId=id;bookGroups.forEach(g=>g.userData.hover=String(g.userData.bookId)===String(id));window.dispatchEvent(new CustomEvent("clickers:private-shelf-hover",{detail:{id}}))}
+   canvas.style.cursor=id?"pointer":"grab";
+   if(!reduced){cameraTarget.x=((e.clientX-window.innerWidth/2)/window.innerWidth)*.36;cameraTarget.y=1.24-((e.clientY-window.innerHeight/2)/window.innerHeight)*.12}
+  });
+  canvas.addEventListener("pointerleave",()=>{hoveredId=null;bookGroups.forEach(g=>g.userData.hover=false);cameraTarget.set(0,1.24,7.8);window.dispatchEvent(new CustomEvent("clickers:private-shelf-hover",{detail:{id:null}}));canvas.style.cursor="grab"});
+  canvas.addEventListener("click",e=>{const id=pick(e.clientX,e.clientY);if(id)window.dispatchEvent(new CustomEvent("clickers:private-shelf-open",{detail:{id}}))});
+  function animate(){
+   raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();
+   if(!reduced){
+    bookGroups.forEach(g=>{const on=g.userData.hover,target=on?1.045:1;g.scale.lerp(new THREE.Vector3(target,target,target),.09);g.position.y=g.userData.baseY+Math.sin(t*.65+g.userData.phase)*.006+(on?.09:0);g.rotation.y+=(g.userData.baseRotation+(on?-.14:0)-g.rotation.y)*.09;g.rotation.x+=(on?.045:0-g.rotation.x)*.08});
+    const arr=dust.geometry.attributes.position;for(let i=0;i<dustN;i++){let y=arr.array[i*3+1]+speed[i]*.0015;if(y>2.1)y=-1;arr.array[i*3+1]=y}arr.needsUpdate=true;
+    camera.position.lerp(cameraTarget,.03);camera.lookAt(lookTarget);
+   }
+   renderer.render(scene,camera)
+  }
+  const fallbackBooks=window.ClickersSanctuary?.getPinnedBooks?.()||[];
+  window.ClickersLibraryScene={setBooks,setGenre:()=>{},dispose:()=>{cancelAnimationFrame(raf);observer?.disconnect();renderer.dispose()}};
+  setBooks(fallbackBooks.map(b=>({id:b.id,title:b.title,author:b.author,color:colorFor(b,0),color2:color2For(b,0),cover:b.cover||b.cover_path||""})));
+  animate();
+ }catch(error){
+  console.warn("The Three-dimensional private shelf could not initialize; drawing the oak shelf fallback.",error);
+  const ctx=canvas.getContext("2d");
+  const draw=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.5),w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const shelfY=h*.82;const grad=ctx.createLinearGradient(0,shelfY,0,shelfY+22);grad.addColorStop(0,"#E2CBAA");grad.addColorStop(.2,"#C6A47D");grad.addColorStop(1,"#A9825E");ctx.fillStyle=grad;ctx.fillRect(w*.06,shelfY,w*.88,17);ctx.fillStyle="#B8955F";ctx.fillRect(w*.06,shelfY,w*.88,1);const books=window.ClickersSanctuary?.getPinnedBooks?.()||[];const gap=w*.105,bw=w*.074;books.slice(0,7).forEach((b,i)=>{const bh=h*(.45+(i%3)*.05),x=w*.1+i*gap,y=shelfY-bh;ctx.fillStyle=colorFor(b,i);ctx.fillRect(x,y,bw,bh);ctx.strokeStyle="rgba(248,235,209,.8)";ctx.strokeRect(x+4,y+5,bw-8,bh-10);ctx.fillStyle="#F7EAD3";ctx.font="12px Georgia";ctx.textAlign="center";ctx.fillText(b.title.slice(0,16),x+bw/2,y+bh*.5)})};draw();window.addEventListener("resize",draw);window.ClickersLibraryScene={setBooks:draw,setGenre:()=>{}};
+ }
 }
