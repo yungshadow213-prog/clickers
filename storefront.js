@@ -115,6 +115,7 @@ function openReader(id){
  reader.classList.add("open");reader.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
  if($("readerSave")){$("readerSave").textContent=isSaved(activeBook.id)?"♥ Saved to list":"♡ Save book";}
  $("closeReader")&&$("closeReader").focus();
+ window.dispatchEvent(new CustomEvent("clickers:reader-opened",{detail:{book:activeBook,chapterIndex}}));
 }
 function closeReader(){const reader=$("reader");if(!reader)return;reader.classList.remove("open");reader.setAttribute("aria-hidden","true");document.body.style.overflow="";activeBook=null;renderHome();renderSaved();window.dispatchEvent(new CustomEvent("clickers:reader-closed"));}
 function renderChapter(){
