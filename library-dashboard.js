@@ -309,7 +309,7 @@ function updateStreakModal(){
  const metrics=streakMetrics(),today=new Date().toISOString().slice(0,10),mins=Number(readJSON(DAILY_KEY,{})[today])||0,goal=Number(readJSON(GOAL_KEY,30))||30,annual=Number(readJSON(ANNUAL_KEY,24))||24;
  $("minutes-read").textContent=mins;$("goal-minutes-label").textContent=goal;$("goal-progress-fill").style.width=Math.min(100,mins/goal*100)+"%";
  $("current-streak").textContent=metrics.current;$("longest-streak").textContent=metrics.longest;$("header-streak-count").textContent=metrics.current;
- $("completed-books").textContent=completedCount();$("annual-goal-value").textContent=annual;$("annual-goal").value=annual;
+ $("completed-books").textContent=completedCount();$("annual-goal-value").textContent=annual;$("completed-year").textContent=new Date().getFullYear();$("annual-goal").value=annual;
  const dayNames=["M","T","W","T","F","S","S"],week=$("week-circles"),monday=new Date();monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
  week.innerHTML=dayNames.map((d,i)=>{const date=new Date(monday);date.setDate(monday.getDate()+i);const key=date.toISOString().slice(0,10);return '<span class="'+(metrics.dates.includes(key)?"done":"")+'" title="'+key+'">'+d+'</span>'}).join("");
  $("streak-open").setAttribute("aria-label",metrics.current+" day reading streak");
