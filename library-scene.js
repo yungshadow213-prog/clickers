@@ -108,6 +108,9 @@
  host.addEventListener("pointerout",event=>{
   const old=event.target.closest("[data-book-id]");
   if(!old||old.contains(event.relatedTarget))return;
+  /* Keep the selected book active while the pointer travels from its spine
+     to the floating Currently Reading card elsewhere inside the hero. */
+  if(event.relatedTarget?.closest?.(".hero-architecture"))return;
   if(!host.contains(event.relatedTarget?.closest?.("[data-book-id]"))){
    delete host.dataset.hoveredBook;
    window.dispatchEvent(new CustomEvent("clickers:private-shelf-hover",{detail:{id:null}}));
