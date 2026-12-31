@@ -388,6 +388,7 @@ function initSectionNavigation(){
 }
 function init(){
  $("sanctuary-year").textContent=new Date().getFullYear();
+ if(window.CLICKERS_STORE?.getBooks)publishedBooks=window.CLICKERS_STORE.getBooks().map(b=>({...b,source:"published",colors:b.colors||["#8D7B67","#51483D"]}));
  renderPrivateShelf();renderContinue();renderLibrary();setGenre("Classics");renderLists();renderProof();updateStreakModal();initSectionNavigation();
  const initial=hoveredBook||currentBook();updateCurrentCard(initial);
  $("start-reading").addEventListener("click",()=>bookToReader(currentBook()));
