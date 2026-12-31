@@ -70,6 +70,16 @@ function renderSaved(){
  const progressNode=$("savedProgress");if(progressNode){const progress=progressMap(),rows=Object.entries(progress).filter(([id,p])=>books.some(b=>String(b.id)===String(id))&&p).sort((a,b)=>(Number(b[1].lastRead)||0)-(Number(a[1].lastRead)||0));progressNode.innerHTML=rows.length?'<div class="book-grid">'+rows.map(([id,p])=>{const b=books.find(x=>String(x.id)===String(id));return '<article class="book-card"><div class="book-info"><div class="book-meta"><span>RECENTLY OPENED</span></div><h3>'+esc(b.title)+'</h3><p>Paused at '+esc(p.chapterTitle||("Chapter "+((Number(p.chapterIndex)||0)+1)))+'.</p><div class="card-foot"><small>'+esc(b.author||"Yung Dharick")+'</small><a href="./index.html?book='+encodeURIComponent(b.id)+'">Resume ↗</a></div></div></article>';}).join("")+'</div>':emptyState("No chapters on pause yet.","Read a preview and Clickers will remember your place.");}
  updateSavedCount();
 }
+function publishCatalogueReady(){
+ window.CLICKERS_STORE={
+  getBooks:()=>books.slice(),
+  getProgress:()=>progressMap(),
+  getSavedIds:()=>savedIds(),
+  save:id=>toggleSaved(id),
+  toast
+ };
+ window.dispatchEvent(new CustomEvent("clickers:catalogue-ready",{detail:{books:books.slice()}}));
+}
 async function loadPublishedAuthorBooks(){
  if(!api)return;
  try{
@@ -83,7 +93,7 @@ async function loadPublishedAuthorBooks(){
    return {id:item.id,title:item.title,genre:item.genre||"Fiction",description:item.description||"",cover:item.cover_path||"",author:item.author||"Yung Dharick",chapters,extraImages:item.extra_images||[],purchaseUrl:item.purchase_url||"",price_minor:Number(item.price_minor||0),currency:item.currency||"NGN",for_sale:item.for_sale===true};
   }));
   books.push(...additions.filter(Boolean));
-  renderGenreOptions();renderGenreOptions();renderHome();renderStore();renderBook();renderSaved();
+  renderGenreOptions();renderHome();renderStore();renderBook();renderSaved();publishCatalogueReady();
  }catch(e){console.warn("Could not load published books.",e);}
 }
 function rememberProgress(){
@@ -171,6 +181,6 @@ if($("readerSave"))$("readerSave").addEventListener("click",()=>{if(activeBook){
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("reader")&&$("reader").classList.contains("open"))closeReader();});
 const prefs=readStore(PREF_KEY,{});readerFontSize=Number(prefs.fontSize)||19;updateReaderTheme(prefs.theme||"paper");if($("readerContent"))$("readerContent").style.fontSize=readerFontSize+"px";
 if($("year"))$("year").textContent=new Date().getFullYear();
-renderHome();renderStore();renderBook();renderSaved();
+renderHome();renderStore();renderBook();renderSaved();publishCatalogueReady();
 loadPublishedAuthorBooks().then(()=>{const id=new URLSearchParams(location.search).get("book");if(id&&$("reader"))openReader(id);});
 })();
