@@ -349,7 +349,6 @@ function handlePinAndOpen(e){
 }
 function init(){
  $("sanctuary-year").textContent=new Date().getFullYear();
- if(!pins().length)writeJSON(PINS_KEY,["classic-dorian","classic-gatsby","classic-jane-eyre","classic-lighthouse","classic-room-own"]);
  renderPrivateShelf();renderContinue();renderLibrary();setGenre("Classics");renderProof();updateStreakModal();
  const initial=hoveredBook||currentBook();updateCurrentCard(initial);
  $("start-reading").addEventListener("click",()=>bookToReader(currentBook()));
