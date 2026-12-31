@@ -9,7 +9,7 @@
 <title>Clickers — A quieter sanctuary for great books</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css" media="not all">
 <link rel="stylesheet" href="./sanctuary.css?v=20261231">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -64,10 +64,10 @@
     </div>
     <div class="hero-architecture">
       <div class="sunbeam sunbeam-one"></div><div class="sunbeam sunbeam-two"></div>
-      <div class="private-shelf-heading"><span>YOUR PRIVATE SHELF</span><small>PINNED FOR EASY RETURN</small></div>
+      
       <div class="hero-shelf-frame">
-        <canvas id="private-shelf-scene" aria-label="Three-dimensional light oak shelf holding your pinned books"></canvas>
-        <div class="shelf-hint">HOVER TO PREVIEW · SELECT TO READ</div>
+        <div id="private-shelf-scene" class="private-shelf-art" role="group" aria-label="Interactive light oak shelf holding your pinned books"></div>
+        
       </div>
       <div class="currently-reading-card" id="currently-reading-card">
         <div class="current-card-head"><span>Currently Reading</span><i></i></div>
