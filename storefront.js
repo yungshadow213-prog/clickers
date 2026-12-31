@@ -76,6 +76,10 @@ function publishCatalogueReady(){
   getProgress:()=>progressMap(),
   getSavedIds:()=>savedIds(),
   save:id=>toggleSaved(id),
+  openReader:id=>openReader(id),
+  setChapter:index=>{if(activeBook&&Number.isInteger(Number(index))&&Number(index)>=0&&Number(index)<activeBook.chapters.length){chapterIndex=Number(index);renderChapter();}},
+  getActiveBook:()=>activeBook,
+  getActiveChapter:()=>chapterIndex,
   toast
  };
  window.dispatchEvent(new CustomEvent("clickers:catalogue-ready",{detail:{books:books.slice()}}));
@@ -112,7 +116,7 @@ function openReader(id){
  if($("readerSave")){$("readerSave").textContent=isSaved(activeBook.id)?"♥ Saved to list":"♡ Save book";}
  $("closeReader")&&$("closeReader").focus();
 }
-function closeReader(){const reader=$("reader");if(!reader)return;reader.classList.remove("open");reader.setAttribute("aria-hidden","true");document.body.style.overflow="";activeBook=null;renderHome();renderSaved();}
+function closeReader(){const reader=$("reader");if(!reader)return;reader.classList.remove("open");reader.setAttribute("aria-hidden","true");document.body.style.overflow="";activeBook=null;renderHome();renderSaved();window.dispatchEvent(new CustomEvent("clickers:reader-closed"));}
 function renderChapter(){
  if(!activeBook)return;
  const ch=activeBook.chapters[chapterIndex];
