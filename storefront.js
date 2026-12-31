@@ -17,7 +17,7 @@ function toast(message){const node=$("toast");if(!node)return;node.textContent=m
 function money(b){return Number(b.price_minor||0)>0?"₦"+(Number(b.price_minor)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2}):"Free preview";}
 function isSaved(id){return savedIds().includes(String(id));}
 function updateSavedCount(){const node=$("savedCount");if(node)node.textContent=String(savedIds().length);}
-function toggleSaved(id){const key=String(id),ids=savedIds(),has=ids.includes(key),next=has?ids.filter(x=>x!==key):[key,...ids];writeStore(SAVE_KEY,next);updateSavedCount();renderHome();renderStore();renderSaved();renderBook();toast(has?"Removed from your reading list.":"Saved to your reading list.");}
+function toggleSaved(id){const key=String(id),ids=savedIds(),has=ids.includes(key),next=has?ids.filter(x=>x!==key):[key,...ids];writeStore(SAVE_KEY,next);updateSavedCount();renderHome();renderStore();renderSaved();renderBook();toast(has?"Removed from your reading list.":"Saved to your reading list.");window.dispatchEvent(new CustomEvent("clickers:saved-updated",{detail:{id:key,saved:!has}}));}
 function saveButton(b){const saved=isSaved(b.id);return '<button class="save-book '+(saved?"saved":"")+'" type="button" data-save-book="'+esc(b.id)+'" aria-label="'+(saved?"Remove from reading list":"Save to reading list")+'" aria-pressed="'+saved+'">'+(saved?"♥":"♡")+'</button>';}
 function emptyState(title,copy,action){return '<div class="empty-state"><div class="empty-mark">✳</div><h3>'+esc(title)+'</h3><p>'+esc(copy)+'</p>'+(action||"")+'</div>';}
 function card(b){
@@ -70,6 +70,20 @@ function renderSaved(){
  const progressNode=$("savedProgress");if(progressNode){const progress=progressMap(),rows=Object.entries(progress).filter(([id,p])=>books.some(b=>String(b.id)===String(id))&&p).sort((a,b)=>(Number(b[1].lastRead)||0)-(Number(a[1].lastRead)||0));progressNode.innerHTML=rows.length?'<div class="book-grid">'+rows.map(([id,p])=>{const b=books.find(x=>String(x.id)===String(id));return '<article class="book-card"><div class="book-info"><div class="book-meta"><span>RECENTLY OPENED</span></div><h3>'+esc(b.title)+'</h3><p>Paused at '+esc(p.chapterTitle||("Chapter "+((Number(p.chapterIndex)||0)+1)))+'.</p><div class="card-foot"><small>'+esc(b.author||"Yung Dharick")+'</small><a href="./index.html?book='+encodeURIComponent(b.id)+'">Resume ↗</a></div></div></article>';}).join("")+'</div>':emptyState("No chapters on pause yet.","Read a preview and Clickers will remember your place.");}
  updateSavedCount();
 }
+function publishCatalogueReady(){
+ window.CLICKERS_STORE={
+  getBooks:()=>books.slice(),
+  getProgress:()=>progressMap(),
+  getSavedIds:()=>savedIds(),
+  save:id=>toggleSaved(id),
+  openReader:id=>openReader(id),
+  setChapter:index=>{if(activeBook&&Number.isInteger(Number(index))&&Number(index)>=0&&Number(index)<activeBook.chapters.length){chapterIndex=Number(index);renderChapter();}},
+  getActiveBook:()=>activeBook,
+  getActiveChapter:()=>chapterIndex,
+  toast
+ };
+ window.dispatchEvent(new CustomEvent("clickers:catalogue-ready",{detail:{books:books.slice()}}));
+}
 async function loadPublishedAuthorBooks(){
  if(!api)return;
  try{
@@ -83,13 +97,13 @@ async function loadPublishedAuthorBooks(){
    return {id:item.id,title:item.title,genre:item.genre||"Fiction",description:item.description||"",cover:item.cover_path||"",author:item.author||"Yung Dharick",chapters,extraImages:item.extra_images||[],purchaseUrl:item.purchase_url||"",price_minor:Number(item.price_minor||0),currency:item.currency||"NGN",for_sale:item.for_sale===true};
   }));
   books.push(...additions.filter(Boolean));
-  renderGenreOptions();renderGenreOptions();renderHome();renderStore();renderBook();renderSaved();
+  renderGenreOptions();renderHome();renderStore();renderBook();renderSaved();publishCatalogueReady();
  }catch(e){console.warn("Could not load published books.",e);}
 }
 function rememberProgress(){
  if(!activeBook)return;
  const progress=progressMap();
- progress[String(activeBook.id)]={chapterIndex,chapterTitle:(activeBook.chapters[chapterIndex]&&activeBook.chapters[chapterIndex].title)||("Chapter "+(chapterIndex+1)),lastRead:Date.now()};
+ progress[String(activeBook.id)]={...(progress[String(activeBook.id)]||{}),chapterIndex,chapterTitle:(activeBook.chapters[chapterIndex]&&activeBook.chapters[chapterIndex].title)||("Chapter "+(chapterIndex+1)),lastRead:Date.now()};
  writeStore(PROGRESS_KEY,progress);
 }
 function openReader(id){
@@ -101,8 +115,9 @@ function openReader(id){
  reader.classList.add("open");reader.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
  if($("readerSave")){$("readerSave").textContent=isSaved(activeBook.id)?"♥ Saved to list":"♡ Save book";}
  $("closeReader")&&$("closeReader").focus();
+ window.dispatchEvent(new CustomEvent("clickers:reader-opened",{detail:{book:activeBook,chapterIndex}}));
 }
-function closeReader(){const reader=$("reader");if(!reader)return;reader.classList.remove("open");reader.setAttribute("aria-hidden","true");document.body.style.overflow="";activeBook=null;renderHome();renderSaved();}
+function closeReader(){const reader=$("reader");if(!reader)return;reader.classList.remove("open");reader.setAttribute("aria-hidden","true");document.body.style.overflow="";activeBook=null;renderHome();renderSaved();window.dispatchEvent(new CustomEvent("clickers:reader-closed"));}
 function renderChapter(){
  if(!activeBook)return;
  const ch=activeBook.chapters[chapterIndex];
@@ -113,6 +128,7 @@ function renderChapter(){
  $("prevChapter").disabled=chapterIndex===0;$("nextChapter").disabled=!activeBook.chapters.length||chapterIndex>=activeBook.chapters.length-1;
  if($("readerProgress"))$("readerProgress").textContent=activeBook.chapters.length?"Chapter "+(chapterIndex+1)+" / "+activeBook.chapters.length:"Preview";
  rememberProgress();
+ window.dispatchEvent(new CustomEvent("clickers:chapter-rendered",{detail:{book:activeBook,chapterIndex}}));
 }
 function updateReaderTheme(theme){
  const panel=document.querySelector(".reader-panel");if(!panel)return;
@@ -169,8 +185,8 @@ if($("fontUp"))$("fontUp").addEventListener("click",()=>updateReaderSize(1));
 if($("fontDown"))$("fontDown").addEventListener("click",()=>updateReaderSize(-1));
 if($("readerSave"))$("readerSave").addEventListener("click",()=>{if(activeBook){toggleSaved(activeBook.id);$("readerSave").textContent=isSaved(activeBook.id)?"♥ Saved to list":"♡ Save book";}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("reader")&&$("reader").classList.contains("open"))closeReader();});
-const prefs=readStore(PREF_KEY,{});readerFontSize=Number(prefs.fontSize)||19;updateReaderTheme(prefs.theme||"paper");if($("readerContent"))$("readerContent").style.fontSize=readerFontSize+"px";
+const prefs=readStore(PREF_KEY,{});readerFontSize=Number(prefs.fontSize)||19;updateReaderTheme(prefs.theme||"warm");if($("readerContent"))$("readerContent").style.fontSize=readerFontSize+"px";
 if($("year"))$("year").textContent=new Date().getFullYear();
-renderHome();renderStore();renderBook();renderSaved();
+renderHome();renderStore();renderBook();renderSaved();publishCatalogueReady();
 loadPublishedAuthorBooks().then(()=>{const id=new URLSearchParams(location.search).get("book");if(id&&$("reader"))openReader(id);});
 })();
