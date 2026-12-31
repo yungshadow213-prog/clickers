@@ -1,145 +1,127 @@
-import * as THREE from "three";
-
-const canvas=document.getElementById("private-shelf-scene");
-if(canvas){
- const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- let renderer,scene,camera,raf=0,observer,hoveredId=null,bookGroups=[],bookMeshes=[];
- const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(9,9),clock=new THREE.Clock();
- const cameraTarget=new THREE.Vector3(0,1.3,7.8),lookTarget=new THREE.Vector3(0,.05,0);
- let shelfBooks=[];
- const coverColors=[["#8D9B81","#405747"],["#BA907E","#765047"],["#667A7E","#384A50"],["#A88867","#5D4938"],["#9A7778","#533D42"],["#93886D","#50523F"]];
- const colorFor=(book,index)=>book.color||(book.colors&&book.colors[0])||coverColors[index%coverColors.length][0];
- const color2For=(book,index)=>book.color2||(book.colors&&book.colors[1])||coverColors[index%coverColors.length][1];
- const texture=(draw,w=512,h=512)=>{
-  const c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");draw(ctx,w,h);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
- };
- const woodTexture=texture((ctx,w,h)=>{
-  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#E8D3B2");g.addColorStop(.2,"#D8BB92");g.addColorStop(.55,"#C7A47A");g.addColorStop(1,"#B88F64");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  for(let i=0;i<90;i++){const y=Math.random()*h;ctx.strokeStyle=i%4?"rgba(105,75,45,.08)":"rgba(255,249,231,.24)";ctx.lineWidth=.4+Math.random()*1.2;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.3,y-5,w*.63,y+7,w,y+(Math.random()-.5)*5);ctx.stroke()}
-  for(let i=0;i<13;i++){const x=Math.random()*w,y=Math.random()*h;ctx.strokeStyle="rgba(132,95,58,.08)";ctx.beginPath();ctx.ellipse(x,y,16+Math.random()*26,2+Math.random()*4,Math.random(),0,Math.PI*2);ctx.stroke()}
- },512,256);
- const woodMat=new THREE.MeshStandardMaterial({map:woodTexture,roughness:.72,metalness:0});
- const brassMat=new THREE.MeshStandardMaterial({color:0xB99A67,metalness:.64,roughness:.34});
- const pageMat=new THREE.MeshStandardMaterial({color:0xE9DEC9,roughness:.94});
- const makeCover=(book,index)=>{
-  const a=colorFor(book,index),b=color2For(book,index);
-  return texture((ctx,w,h)=>{
-   const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,a);grad.addColorStop(1,b);ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
-   ctx.fillStyle="rgba(255,244,224,.06)";ctx.fillRect(0,0,w,h);
-   ctx.strokeStyle="rgba(235,216,181,.8)";ctx.lineWidth=3;ctx.strokeRect(18,18,w-36,h-36);ctx.lineWidth=1;ctx.strokeStyle="rgba(238,218,182,.3)";ctx.strokeRect(27,27,w-54,h-54);
-   ctx.beginPath();ctx.arc(w/2,h*.28,55,0,Math.PI*2);ctx.strokeStyle="rgba(240,220,185,.48)";ctx.lineWidth=2;ctx.stroke();
-   ctx.beginPath();ctx.moveTo(w*.31,h*.28);ctx.lineTo(w*.69,h*.28);ctx.stroke();
-   ctx.fillStyle="#F5E9D1";ctx.textAlign="center";ctx.font="500 16px Georgia";ctx.fillText((book.author||"CLICKERS").toUpperCase().slice(0,24),w/2,h*.13);
-   const words=String(book.title||"A story").split(/\s+/),lines=[];let line="";
-   ctx.font="500 33px Georgia";words.forEach(word=>{const next=line?line+" "+word:word;if(ctx.measureText(next).width>w*.72&&line){lines.push(line);line=word}else line=next});if(line)lines.push(line);
-   const size=lines.length>3?26:33;ctx.font="500 "+size+"px Georgia";const start=h*.54-(lines.length-1)*22;
-   lines.slice(0,4).forEach((text,i)=>ctx.fillText(text,w/2,start+i*43));
-   ctx.fillStyle="#EBD8B6";ctx.font="italic 19px Georgia";ctx.fillText(book.author||"Clickers",w/2,h*.85);
-   ctx.fillStyle="rgba(243,223,190,.5)";ctx.fillRect(w*.39,h*.91,w*.22,2);
-   for(let i=0;i<65;i++){const x=Math.random()*w,y=Math.random()*h;ctx.fillStyle="rgba(255,248,229,"+(Math.random()*.055)+")";ctx.fillRect(x,y,1,1)}
-  },384,512);
- };
- const makeSpine=(book,index)=>{
-  const base=colorFor(book,index);
-  return texture((ctx,w,h)=>{
-   const g=ctx.createLinearGradient(0,0,w,0);g.addColorStop(0,"#81674C");g.addColorStop(.18,"#E3D0AF");g.addColorStop(.31,base);g.addColorStop(1,color2For(book,index));ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-   ctx.strokeStyle="rgba(235,215,178,.75)";ctx.lineWidth=2;ctx.strokeRect(7,8,w-14,h-16);
-   ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/2);ctx.fillStyle="#F5E9D2";ctx.textAlign="center";ctx.font="500 19px Georgia";ctx.fillText(String(book.title||"").slice(0,30),0,6);ctx.restore();
-   ctx.fillStyle="rgba(246,230,199,.75)";ctx.fillRect(w*.33,h*.13,w*.34,2);ctx.fillRect(w*.33,h*.87,w*.34,2);
-  },128,512);
- };
- const addBrassBookend=x=>{
-  const plate=new THREE.Mesh(new THREE.BoxGeometry(.08,.43,.31),brassMat);plate.position.set(x,-.99,.03);plate.castShadow=true;scene.add(plate);
-  const foot=new THREE.Mesh(new THREE.BoxGeometry(.42,.065,.38),brassMat);foot.position.set(x+Math.sign(x)*.17,-1.17,.15);foot.castShadow=true;scene.add(foot);
-  const brace=new THREE.Mesh(new THREE.BoxGeometry(.07,.27,.07),brassMat);brace.position.set(x+Math.sign(x)*.14,-1.1,.17);brace.rotation.z=Math.sign(x)*-.45;scene.add(brace);
- };
- const clearBooks=()=>{
-  bookGroups.forEach(group=>{scene.remove(group);group.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m!==pageMat&&m!==brassMat){if(m.map)m.map.dispose();m.dispose()}})}})});
-  bookGroups=[];bookMeshes=[];
- };
- const buildBook=(book,index,count)=>{
-  const width=.43+((index%3)*.035),height=1.26+((index*31)%4)*.07,depth=.23;
-  const coverTexture=makeCover(book,index),spineTexture=makeSpine(book,index);
-  const frontMat=new THREE.MeshStandardMaterial({map:coverTexture,roughness:.88,metalness:0});
-  const rawCover=String(book.cover||book.cover_path||"").trim();
-  const coverUrl=rawCover&&!/^(?:data:|javascript:|\/\/)/i.test(rawCover)?rawCover:"";
-  if(coverUrl){try{const loader=new THREE.TextureLoader();loader.setCrossOrigin("anonymous");loader.load(new URL(coverUrl,window.location.href).href,loaded=>{loaded.colorSpace=THREE.SRGBColorSpace;loaded.anisotropy=8;frontMat.map=loaded;frontMat.needsUpdate=true},undefined,()=>{})}catch{}}
-  const spineMat=new THREE.MeshStandardMaterial({map:spineTexture,roughness:.78,metalness:.12});
-  const mats=[pageMat,spineMat,pageMat,pageMat,frontMat,new THREE.MeshStandardMaterial({color:0xD5C4A8,roughness:.94})];
-  const bookMesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),mats);bookMesh.castShadow=true;bookMesh.receiveShadow=true;bookMesh.userData.bookId=book.id;
-  const group=new THREE.Group();group.add(bookMesh);
-  const goldRule=new THREE.Mesh(new THREE.BoxGeometry(.006,height*.8,.006),brassMat);goldRule.position.set(-width*.44,0,depth/2+.012);group.add(goldRule);
-  const gap=.25,span=Math.min(5.4,count*(width+gap)),start=-span/2+width/2;
-  const x=start+index*(width+gap);
-  group.position.set(x,-1.17+height/2+.025,.08);
-  group.rotation.y=index%2?-.035:.045;group.rotation.z=index%3===0?-.018:0;
-  group.userData={bookId:book.id,baseY:group.position.y,baseRotation:group.rotation.y,phase:index*.81,hover:false};
-  bookMesh.userData.bookId=book.id;bookGroups.push(group);bookMeshes.push(bookMesh);scene.add(group);
- };
- const setBooks=books=>{
-  const list=(Array.isArray(books)?books:[]).slice(0,7);
-  shelfBooks=list;
-  clearBooks();
-  const span=Math.min(5.4,list.length*.68);
-  leftBookend.position.x=list.length?-span/2-.3:-2.9;rightBookend.position.x=list.length?span/2+.3:2.9;
-  list.forEach((book,index)=>buildBook(book,index,list.length));
- };
- try{
-  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.42;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(31,1,.1,60);camera.position.set(0,1.24,7.8);camera.lookAt(0,-.03,0);
-  scene.add(new THREE.HemisphereLight(0xFFF7E8,0xA99172,2.1));
-  const ambient=new THREE.AmbientLight(0xFFF3DE,.9);scene.add(ambient);
-  const sunlight=new THREE.DirectionalLight(0xFFF1D7,3.6);sunlight.position.set(-3.8,5,4.7);sunlight.castShadow=true;sunlight.shadow.mapSize.set(1024,1024);sunlight.shadow.camera.left=-5;sunlight.shadow.camera.right=5;sunlight.shadow.camera.top=4;sunlight.shadow.camera.bottom=-3;sunlight.shadow.bias=-.0003;scene.add(sunlight);
-  const bounce=new THREE.PointLight(0xF2D7AE,1.5,12);bounce.position.set(3,2.1,3);scene.add(bounce);
-  const shelfTop=new THREE.Mesh(new THREE.BoxGeometry(6.5,.15,.85),woodMat);shelfTop.position.set(0,-1.23,0);shelfTop.receiveShadow=true;shelfTop.castShadow=true;scene.add(shelfTop);
-  const frontLip=new THREE.Mesh(new THREE.BoxGeometry(6.53,.07,.07),new THREE.MeshStandardMaterial({color:0xB58F67,roughness:.62}));frontLip.position.set(0,-1.16,.44);frontLip.castShadow=true;scene.add(frontLip);
-  const brassInlay=new THREE.Mesh(new THREE.BoxGeometry(6.25,.012,.012),brassMat);brassInlay.position.set(0,-1.12,.48);scene.add(brassInlay);
-  const leftBookend=new THREE.Group(),rightBookend=new THREE.Group();scene.add(leftBookend,rightBookend);
-  const bookendShape=()=>{
-   const vertical=new THREE.Mesh(new THREE.BoxGeometry(.055,.42,.24),brassMat);vertical.position.set(0,-.95,0);vertical.castShadow=true;
-   const base=new THREE.Mesh(new THREE.BoxGeometry(.36,.055,.32),brassMat);base.position.set(.15,-1.16,.11);base.castShadow=true;
-   const fillet=new THREE.Mesh(new THREE.TorusGeometry(.08,.018,7,18,Math.PI/2),brassMat);fillet.rotation.y=Math.PI/2;fillet.position.set(.03,-1.12,.06);
-   const g=new THREE.Group();g.add(vertical,base,fillet);return g;
-  };
-  const leftGeo=bookendShape();leftBookend.add(leftGeo);leftBookend.position.x=-2.9;
-  const rightGeo=bookendShape();rightBookend.add(rightGeo);rightBookend.scale.x=-1;rightBookend.position.x=2.9;
-  const dustN=90,pos=new Float32Array(dustN*3),speed=new Float32Array(dustN);
-  for(let i=0;i<dustN;i++){pos[i*3]=(Math.random()-.5)*6.8;pos[i*3+1]=Math.random()*3-.8;pos[i*3+2]=(Math.random()-.5)*1.2;speed[i]=.1+Math.random()*.25}
-  const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute("position",new THREE.BufferAttribute(pos,3));
-  const dustMat=new THREE.PointsMaterial({color:0xD9B98D,size:.012,transparent:true,opacity:.42,depthWrite:false});const dust=new THREE.Points(dustGeo,dustMat);scene.add(dust);
-  const resize=()=>{const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix()};
-  observer=new ResizeObserver(resize);observer.observe(canvas);resize();
-  const pick=(x,y)=>{const rect=canvas.getBoundingClientRect();pointer.x=(x-rect.left)/rect.width*2-1;pointer.y=-((y-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(bookMeshes,false);return hits[0]?.object?.userData?.bookId||null};
-  canvas.addEventListener("pointermove",e=>{
-   const id=pick(e.clientX,e.clientY);if(id!==hoveredId){hoveredId=id;bookGroups.forEach(g=>g.userData.hover=String(g.userData.bookId)===String(id));window.dispatchEvent(new CustomEvent("clickers:private-shelf-hover",{detail:{id}}))}
-   canvas.style.cursor=id?"pointer":"grab";
-   if(!reduced){cameraTarget.x=((e.clientX-window.innerWidth/2)/window.innerWidth)*.36;cameraTarget.y=1.24-((e.clientY-window.innerHeight/2)/window.innerHeight)*.12}
-  });
-  canvas.addEventListener("pointerleave",()=>{hoveredId=null;bookGroups.forEach(g=>g.userData.hover=false);cameraTarget.set(0,1.24,7.8);window.dispatchEvent(new CustomEvent("clickers:private-shelf-hover",{detail:{id:null}}));canvas.style.cursor="grab"});
-  canvas.addEventListener("click",e=>{const id=pick(e.clientX,e.clientY);if(id)window.dispatchEvent(new CustomEvent("clickers:private-shelf-open",{detail:{id}}))});
-  function setGenre(name){
-   const colors={"Classics":0xFFF0D8,"Modern Fiction":0xF7E8D9,"Philosophy":0xE8EEDC,"Mystery":0xE1E8E7,"Poetry":0xF2E0DC,"Sci-Fi":0xE6E8EF,"All Wings":0xFFF2DE};
-   sunlight.color.setHex(colors[name]||colors["Classics"]);
-   bounce.color.setHex(name==="Philosophy"?0xDDE5C8:name==="Mystery"?0xD9E2E1:name==="Poetry"?0xEAD2C9:name==="Sci-Fi"?0xD8DDEA:0xF2D7AE);
-  }
-  function animate(){
-   raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();
-   if(!reduced){
-    bookGroups.forEach(g=>{const on=g.userData.hover,target=on?1.045:1;g.scale.lerp(new THREE.Vector3(target,target,target),.09);g.position.y=g.userData.baseY+Math.sin(t*.65+g.userData.phase)*.006+(on?.09:0);g.rotation.y+=(g.userData.baseRotation+(on?-.14:0)-g.rotation.y)*.09;g.rotation.x+=(on?.045:0-g.rotation.x)*.08});
-    const arr=dust.geometry.attributes.position;for(let i=0;i<dustN;i++){let y=arr.array[i*3+1]+speed[i]*.0015;if(y>2.1)y=-1;arr.array[i*3+1]=y}arr.needsUpdate=true;
-    camera.position.lerp(cameraTarget,.03);camera.lookAt(lookTarget);
-   }
-   renderer.render(scene,camera)
-  }
-  const fallbackBooks=window.ClickersSanctuary?.getPinnedBooks?.()||[];
-  window.ClickersLibraryScene={setBooks,setGenre,dispose:()=>{cancelAnimationFrame(raf);observer?.disconnect();renderer.dispose()}};
-  setBooks(fallbackBooks.map(b=>({id:b.id,title:b.title,author:b.author,color:colorFor(b,0),color2:color2For(b,0),cover:b.cover||b.cover_path||""})));
-  animate();
- }catch(error){
-  console.warn("The Three-dimensional private shelf could not initialize; drawing the oak shelf fallback.",error);
-  const ctx=canvas.getContext("2d");
-  const draw=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.5),w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const shelfY=h*.82;const grad=ctx.createLinearGradient(0,shelfY,0,shelfY+22);grad.addColorStop(0,"#E2CBAA");grad.addColorStop(.2,"#C6A47D");grad.addColorStop(1,"#A9825E");ctx.fillStyle=grad;ctx.fillRect(w*.06,shelfY,w*.88,17);ctx.fillStyle="#B8955F";ctx.fillRect(w*.06,shelfY,w*.88,1);const books=window.ClickersSanctuary?.getPinnedBooks?.()||[];const gap=w*.105,bw=w*.074;books.slice(0,7).forEach((b,i)=>{const bh=h*(.45+(i%3)*.05),x=w*.1+i*gap,y=shelfY-bh;ctx.fillStyle=colorFor(b,i);ctx.fillRect(x,y,bw,bh);ctx.strokeStyle="rgba(248,235,209,.8)";ctx.strokeRect(x+4,y+5,bw-8,bh-10);ctx.fillStyle="#F7EAD3";ctx.font="12px Georgia";ctx.textAlign="center";ctx.fillText(b.title.slice(0,16),x+bw/2,y+bh*.5)})};draw();window.addEventListener("resize",draw);window.ClickersLibraryScene={setBooks:draw,setGenre:()=>{}};
+/* Deterministic SVG bookshelf: the screenshot's physical book spines and oak ledge,
+   kept crisp at every viewport and individually interactive. */
+(()=>{
+ "use strict";
+ const host=document.getElementById("private-shelf-scene");
+ if(!host)return;
+ const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[ch]));
+ const validColor=(value,fallback)=>/^#[0-9a-f]{6}$/i.test(String(value||""))?value:fallback;
+ const palette=[
+  ["#80613F","#3E3025"],["#68705E","#303B32"],["#8D6650","#49352B"],["#6F7779","#354247"],["#9A8060","#4E3C2B"],["#775A4D","#362723"],["#8C8B72","#4B5140"]
+ ];
+ let currentBooks=[];
+ const titleFor=book=>String(book.title||"A book");
+ function bookSvg(book,index,x){
+  const pair=book.colors||[];
+  const a=validColor(book.color||pair[0],palette[index%palette.length][0]);
+  const b=validColor(book.color2||pair[1],palette[index%palette.length][1]);
+  const width=[43,47,42,49,45,44,48][index%7];
+  const height=[171,184,160,179,169,188,174][index%7];
+  const top=-height;
+  const safeId="spine-"+String(book.id||index).replace(/[^a-z0-9_-]/gi,"");
+  const title=titleFor(book);
+  const author=String(book.author||"CLICKERS EDITION").toUpperCase();
+  const maxLen=Math.max(78,height-42);
+  const titleSize=title.length>25?8.4:title.length>18?9.2:10.2;
+  const authorSize=5.5;
+  return `
+  <g class="private-shelf-book" data-book-id="${esc(book.id)}" role="button" tabindex="0" aria-label="Open ${esc(title)} by ${esc(author)}">
+   <ellipse cx="${width/2+2}" cy="2" rx="${width*.72}" ry="4.2" fill="#65503A" opacity=".18" filter="url(#softBookShadow)"/>
+   <path d="M0 ${top+5} L5 ${top} L${width+3} ${top} L${width} ${top+5} Z" fill="#F0E5D0" stroke="#A48A67" stroke-width=".6"/>
+   <path d="M${width} ${top+5} L${width+5} ${top+1} L${width+5} 0 L${width} 0 Z" fill="#5B4734" opacity=".55"/>
+   <rect x="0" y="${top+4}" width="${width}" height="${height-4}" rx="2.2" fill="url(#${safeId}-spine)" stroke="#6D5239" stroke-opacity=".48" stroke-width=".7"/>
+   <rect x="2" y="${top+7}" width="1.5" height="${height-14}" fill="#F1D9A9" opacity=".33"/>
+   <rect x="${width-3}" y="${top+8}" width="1" height="${height-16}" fill="#211C17" opacity=".26"/>
+   <rect x="5" y="${top+10}" width="${width-10}" height="${height-20}" rx="1" fill="none" stroke="#D8BD8A" stroke-opacity=".5" stroke-width=".65"/>
+   <path d="M7 ${top+22} H${width-7} M7 -18 H${width-7}" stroke="#E0C18A" stroke-opacity=".64" stroke-width=".8"/>
+   <circle cx="${width/2}" cy="${top+33}" r="3.1" fill="none" stroke="#E0C18A" stroke-opacity=".62" stroke-width=".7"/>
+   <path d="M${width/2} ${top+29} v8 M${width/2-3} ${top+33} h6" stroke="#E0C18A" stroke-opacity=".55" stroke-width=".55"/>
+   <text class="book-spine-title" x="${width/2}" y="${top+height*.58}" fill="#F2DDAE" font-family="Georgia,serif" font-size="${titleSize}" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 ${width/2} ${top+height*.58})" textLength="${maxLen}" lengthAdjust="spacingAndGlyphs">${esc(title)}</text>
+   <text x="${width/2}" y="-8" fill="#E7CEA0" opacity=".85" font-family="Arial,sans-serif" font-size="${authorSize}" text-anchor="middle" letter-spacing=".4" transform="rotate(-90 ${width/2} -8)" textLength="${Math.min(62,author.length*3.1)}" lengthAdjust="spacingAndGlyphs">${esc(author)}</text>
+   <path d="M7 ${top+height-16} H${width-7} M7 ${top+height-12} H${width-7}" stroke="#E0C18A" stroke-opacity=".42" stroke-width=".6"/>
+   <rect x="0" y="${top+4}" width="${width}" height="${height-4}" fill="url(#${safeId}-shine)" opacity=".44" pointer-events="none"/>
+   <defs>
+    <linearGradient id="${safeId}-spine" x1="0" y1="0" x2="1" y2="0">
+     <stop offset="0" stop-color="#211B17" stop-opacity=".5"/><stop offset=".13" stop-color="${a}"/>
+     <stop offset=".48" stop-color="${a}"/><stop offset=".79" stop-color="${b}"/><stop offset="1" stop-color="#211B17" stop-opacity=".38"/>
+    </linearGradient>
+    <linearGradient id="${safeId}-shine" x1="0" y1="0" x2="1" y2="0">
+     <stop offset="0" stop-color="#FFF4D8" stop-opacity=".16"/><stop offset=".27" stop-color="#FFF4D8" stop-opacity=".0"/><stop offset=".8" stop-color="#2D2016" stop-opacity=".08"/><stop offset="1" stop-color="#1F1711" stop-opacity=".25"/>
+    </linearGradient>
+   </defs>
+  </g>`;
  }
-}
+ function brassBookends(){
+  return `
+   <g fill="none" stroke="url(#brass)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M101 237 V183 Q101 176 108 176 H119" stroke-width="3.2"/>
+    <path d="M95 238 H129 Q133 238 133 234" stroke-width="3"/>
+    <path d="M508 237 V183 Q508 176 501 176 H490" stroke-width="3.2"/>
+    <path d="M514 238 H480 Q476 238 476 234" stroke-width="3"/>
+   </g>
+   <g fill="#C1A16F" opacity=".55"><circle cx="102" cy="182" r="2.1"/><circle cx="507" cy="182" r="2.1"/></g>`;
+ }
+ function sceneSvg(books){
+  const count=Math.max(1,books.length),widths=books.map((b,i)=>[43,47,42,49,45,44,48][i%7]);
+  const total=widths.reduce((a,b)=>a+b,0)+Math.max(0,count-1)*8;
+  let x=Math.max(122,(620-total)/2);
+  const spines=books.map((book,i)=>{const current=x;const svg=bookSvg(book,i,current);x+=widths[i]+8;return `<g transform="translate(${current},242)">${svg}</g>`}).join("");
+  return `
+  <svg viewBox="0 0 620 290" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Light oak shelf with ${count} pinned books">
+   <defs>
+    <filter id="shelfShadow" x="-15%" y="-70%" width="130%" height="230%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="softBookShadow" x="-35%" y="-20%" width="170%" height="190%"><feGaussianBlur stdDeviation="2.8"/></filter>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8D7048"/><stop offset=".35" stop-color="#E5C995"/><stop offset=".66" stop-color="#B48F5C"/><stop offset="1" stop-color="#80613B"/></linearGradient>
+    <linearGradient id="oakTop" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#F0DFC3"/><stop offset=".5" stop-color="#D8BB96"/><stop offset="1" stop-color="#C5A078"/></linearGradient>
+    <linearGradient id="oakFront" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#D5B58C"/><stop offset=".22" stop-color="#C5A079"/><stop offset=".7" stop-color="#B28C65"/><stop offset="1" stop-color="#98744F"/></linearGradient>
+    <pattern id="oakGrain" width="132" height="18" patternUnits="userSpaceOnUse"><path d="M0 4 C32 1 57 8 87 4 S120 3 132 5 M-5 12 C22 9 48 14 75 11 S112 11 137 13" fill="none" stroke="#886442" stroke-opacity=".14" stroke-width=".7"/><path d="M12 7 C31 5 43 8 58 7" fill="none" stroke="#FFF7E8" stroke-opacity=".23" stroke-width=".6"/></pattern>
+    <linearGradient id="bookendMetal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8E7048"/><stop offset=".28" stop-color="#D4B77D"/><stop offset=".55" stop-color="#F1D9A6"/><stop offset="1" stop-color="#A17F4F"/></linearGradient>
+   </defs>
+   <ellipse cx="322" cy="258" rx="272" ry="16" fill="#6D5238" opacity=".18" filter="url(#shelfShadow)"/>
+   ${brassBookends()}
+   ${spines}
+   <path d="M37 245 H584 L578 258 H44 Z" fill="url(#oakFront)" stroke="#A47E55" stroke-opacity=".48" stroke-width=".8"/>
+   <path d="M39 242 H583 L584 248 H37 Z" fill="url(#oakTop)" stroke="#B18D65" stroke-opacity=".48" stroke-width=".7"/>
+   <path d="M39 242 H583 L584 258 H37 Z" fill="url(#oakGrain)" opacity=".9"/>
+   <path d="M42 244 H580" stroke="#FFF6E4" stroke-opacity=".72" stroke-width="1"/>
+   <path d="M45 253 C133 251 194 255 275 252 S443 254 576 251" fill="none" stroke="#886442" stroke-opacity=".27" stroke-width=".8"/>
+   <path d="M37 258 H584" stroke="#A17C55" stroke-opacity=".5" stroke-width=".7"/>
+   <path d="M51 260 H570" stroke="#FFF7E8" stroke-opacity=".19" stroke-width=".7"/>
+  </svg>`;
+ }
+ function setBooks(books){
+  currentBooks=(Array.isArray(books)?books:[]).slice(0,7);
+  host.innerHTML=sceneSvg(currentBooks);
+ }
+ function activateBook(bookId){
+  if(!bookId)return;
+  window.dispatchEvent(new CustomEvent("clickers:private-shelf-open",{detail:{id:bookId}}));
+ }
+ host.addEventListener("pointerover",event=>{
+  const group=event.target.closest("[data-book-id]");
+  if(!group)return;
+  if(group.dataset.bookId!==host.dataset.hoveredBook){
+   host.dataset.hoveredBook=group.dataset.bookId;
+   window.dispatchEvent(new CustomEvent("clickers:private-shelf-hover",{detail:{id:group.dataset.bookId}}));
+  }
+ });
+ host.addEventListener("pointerout",event=>{
+  const old=event.target.closest("[data-book-id]");
+  if(!old||old.contains(event.relatedTarget))return;
+  if(!host.contains(event.relatedTarget?.closest?.("[data-book-id]"))){
+   delete host.dataset.hoveredBook;
+   window.dispatchEvent(new CustomEvent("clickers:private-shelf-hover",{detail:{id:null}}));
+  }
+ });
+ host.addEventListener("click",event=>{
+  const group=event.target.closest("[data-book-id]");if(group)activateBook(group.dataset.bookId);
+ });
+ host.addEventListener("keydown",event=>{
+  const group=event.target.closest("[data-book-id]");
+  if(group&&(event.key==="Enter"||event.key===" ")){event.preventDefault();activateBook(group.dataset.bookId)}
+ });
+ window.ClickersLibraryScene={setBooks,setGenre:()=>{},dispose:()=>{host.replaceChildren()}};
+ const initial=window.ClickersSanctuary?.getPinnedBooks?.()||[];
+ setBooks(initial.map(book=>({id:book.id,title:book.title,author:book.author,colors:book.colors,color:book.colors?.[0],color2:book.colors?.[1]})));
+ window.addEventListener("clickers:catalogue-ready",()=>setBooks(window.ClickersSanctuary?.getPinnedBooks?.()||[]));
+})();
