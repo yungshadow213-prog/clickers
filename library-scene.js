@@ -80,6 +80,8 @@ if(canvas){
   const list=(Array.isArray(books)?books:[]).slice(0,7);
   shelfBooks=list;
   clearBooks();
+  const span=Math.min(5.4,list.length*.58);
+  leftBookend.position.x=-span/2-.28;rightBookend.position.x=span/2+.28;
   list.forEach((book,index)=>buildBook(book,index,list.length));
   if(list.length){
    const totalWidth=Math.min(5.4,list.length*.6);
