@@ -313,7 +313,7 @@ function applyHighlights(){
 function saveHighlight(){
  if(!activeSelection||!activeBook)return;
  const item={bookId:String(activeBook.id),bookTitle:activeBook.title,chapterIndex:activeChapter,text:activeSelection.text,createdAt:Date.now()};
- try{const mark=document.createElement("mark");mark.className="reader-highlight";activeSelection.range.surroundContents(mark)}catch{}
+ try{const mark=document.createElement("mark");mark.className="reader-highlight";activeSelection.range.surroundContents(mark)}catch{const mark=document.createElement("mark");mark.className="reader-highlight";try{mark.appendChild(activeSelection.range.extractContents());activeSelection.range.insertNode(mark)}catch{}}
  const list=getHighlights();list.push(item);writeJSON(HIGHLIGHTS_KEY,list);
  $("reader-selection-menu").hidden=true;window.getSelection()?.removeAllRanges();activeSelection=null;renderLibrary();toast("Passage highlighted and saved.")
 }
@@ -328,9 +328,9 @@ function saveNote(){
 function onReaderChapterRendered(book,index){
  if(book){activeBook=book;readerSource="published";activeChapter=Number(index)||0;fillChapterSelect();const p=bookProgress(book),pct=Number(p.chapterProgress?.[activeChapter]??p.percent)||0;$("reader-progress-slider").value=pct;updatePageCounter(pct);updateBookmarkButton();applyHighlights();startReadingSession()}
 }
-function onReaderOpened(book,index){if(!book)return;activeBook=book;readerSource="published";activeChapter=Number(index)||0;fillChapterSelect();updateBookmarkButton();startReadingSession();openReadingControls()}
+function onReaderOpened(book,index){if(!book)return;activeBook=book;readerSource="published";activeChapter=Number(index)||0;onReaderChapterRendered(book,activeChapter);fillChapterSelect();updateBookmarkButton();openReadingControls()}
 function resetReader(){
- stopReadingSession();clearTimeout(controlsTimer);activeBook=null;activeSelection=null;
+ stopReadingSession();clearTimeout(controlsTimer);activeBook=null;readerSource="custom";activeSelection=null;
  $("reader-selection-menu").hidden=true;$("reader-note-popover").hidden=true;
  document.querySelector(".reader-panel").classList.remove("controls-hidden");
  renderPrivateShelf();renderContinue();renderLibrary();renderProof();updateStreakModal()
@@ -375,7 +375,7 @@ function init(){
  $("reader-highlight").addEventListener("click",saveHighlight);$("reader-note").addEventListener("click",openNote);
  $("reader-note-cancel").addEventListener("click",()=>{$("reader-note-popover").hidden=true;openReadingControls()});
  $("reader-note-save").addEventListener("click",saveNote);
- $("readerSave").addEventListener("click",toggleReaderBookmark);
+ $("readerSave").addEventListener("click",()=>{if(readerSource==="custom")toggleReaderBookmark()});
  $("reader").addEventListener("mousemove",openReadingControls);$("reader").addEventListener("touchstart",openReadingControls,{passive:true});
  $("reader-scroll").addEventListener("scroll",()=>{if(!activeBook)return;const el=$("reader-scroll"),pct=Math.round(el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight)*100);if(readerSource==="custom"){const p=bookProgress(activeBook);if(Math.abs(Number(p.chapterProgress?.[activeChapter]??0)-pct)>8)saveCustomProgress({percent:pct})}else if(Math.abs(Number(bookProgress(activeBook).chapterProgress?.[activeChapter]??0)-pct)>8)window.CLICKERS_STORE?.setProgress?.(pct)});
  $("reader").addEventListener("click",e=>{if(e.target=== $("reader"))$("closeReader").click()});
@@ -386,6 +386,8 @@ function init(){
  document.addEventListener("pointerover",e=>{if(e.target.closest("[data-open-book]"))playTapSound()});
  window.addEventListener("clickers:catalogue-ready",e=>{publishedBooks=(e.detail?.books||[]).map(b=>({...b,source:"published",colors:b.colors||["#8D7B67","#51483D"]}));renderPrivateShelf();renderContinue();renderLibrary();setGenre(selectedGenre);renderProof()});
  window.addEventListener("clickers:reader-opened",e=>onReaderOpened(e.detail?.book,e.detail?.chapterIndex));
+ window.addEventListener("clickers:private-shelf-hover",e=>{const b=findBook(e.detail?.id);updateCurrentCard(b||currentBook())});
+ window.addEventListener("clickers:private-shelf-open",e=>{const b=findBook(e.detail?.id);if(b)bookToReader(b)});
  window.addEventListener("clickers:chapter-rendered",e=>{if(readerSource==="published"){onReaderChapterRendered(e.detail?.book,e.detail?.chapterIndex);openReadingControls()}});
  window.addEventListener("clickers:progress-updated",()=>{renderPrivateShelf();renderContinue();renderLibrary();renderProof()});
  window.addEventListener("clickers:reader-closed",resetReader);
