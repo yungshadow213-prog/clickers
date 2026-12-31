@@ -81,7 +81,7 @@ if(canvas){
   shelfBooks=list;
   clearBooks();
   const span=Math.min(5.4,list.length*.58);
-  leftBookend.position.x=-span/2-.28;rightBookend.position.x=span/2+.28;
+  leftBookend.position.x=list.length?-span/2-.28:-2.9;rightBookend.position.x=list.length?span/2+.28:2.9;
   list.forEach((book,index)=>buildBook(book,index,list.length));
   if(list.length){
    const totalWidth=Math.min(5.4,list.length*.6);
@@ -122,6 +122,11 @@ if(canvas){
   });
   canvas.addEventListener("pointerleave",()=>{hoveredId=null;bookGroups.forEach(g=>g.userData.hover=false);cameraTarget.set(0,1.24,7.8);window.dispatchEvent(new CustomEvent("clickers:private-shelf-hover",{detail:{id:null}}));canvas.style.cursor="grab"});
   canvas.addEventListener("click",e=>{const id=pick(e.clientX,e.clientY);if(id)window.dispatchEvent(new CustomEvent("clickers:private-shelf-open",{detail:{id}}))});
+  function setGenre(name){
+   const colors={"Classics":0xFFF0D8,"Modern Fiction":0xF7E8D9,"Philosophy":0xE8EEDC,"Mystery":0xE1E8E7,"Poetry":0xF2E0DC,"Sci-Fi":0xE6E8EF,"All Wings":0xFFF2DE};
+   sunlight.color.setHex(colors[name]||colors["Classics"]);
+   bounce.color.setHex(name==="Philosophy"?0xDDE5C8:name==="Mystery"?0xD9E2E1:name==="Poetry"?0xEAD2C9:name==="Sci-Fi"?0xD8DDEA:0xF2D7AE);
+  }
   function animate(){
    raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();
    if(!reduced){
@@ -132,7 +137,7 @@ if(canvas){
    renderer.render(scene,camera)
   }
   const fallbackBooks=window.ClickersSanctuary?.getPinnedBooks?.()||[];
-  window.ClickersLibraryScene={setBooks,setGenre:()=>{},dispose:()=>{cancelAnimationFrame(raf);observer?.disconnect();renderer.dispose()}};
+  window.ClickersLibraryScene={setBooks,setGenre,dispose:()=>{cancelAnimationFrame(raf);observer?.disconnect();renderer.dispose()}};
   setBooks(fallbackBooks.map(b=>({id:b.id,title:b.title,author:b.author,color:colorFor(b,0),color2:color2For(b,0),cover:b.cover||b.cover_path||""})));
   animate();
  }catch(error){
