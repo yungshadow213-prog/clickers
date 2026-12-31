@@ -84,7 +84,8 @@ function publishCatalogueReady(){
    if(!activeBook)return;
    const pct=Math.max(0,Math.min(100,Number(percent)||0)),map=progressMap(),key=String(activeBook.id),old=map[key]||{};
    const chapterProgress={...(old.chapterProgress||{}),[chapterIndex]:pct};
-   map[key]={...old,percent:pct,chapterProgress,...(pct>=100?{finished:true,finishedAt:old.finishedAt||Date.now()}:{}),chapterIndex,chapterTitle:(activeBook.chapters[chapterIndex]&&activeBook.chapters[chapterIndex].title)||("Chapter "+(chapterIndex+1)),lastRead:Date.now()};
+   const completed=chapterIndex>=Math.max(0,activeBook.chapters.length-1)&&pct>=100;
+   map[key]={...old,percent:pct,chapterProgress,...(completed?{finished:true,finishedAt:old.finishedAt||Date.now()}:{}),chapterIndex,chapterTitle:(activeBook.chapters[chapterIndex]&&activeBook.chapters[chapterIndex].title)||("Chapter "+(chapterIndex+1)),lastRead:Date.now()};
    writeStore(PROGRESS_KEY,map);
    window.dispatchEvent(new CustomEvent("clickers:progress-updated",{detail:{book:activeBook,chapterIndex,percent:pct}}));
   },
