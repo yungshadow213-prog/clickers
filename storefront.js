@@ -80,6 +80,14 @@ function publishCatalogueReady(){
   setChapter:index=>{if(activeBook&&Number.isInteger(Number(index))&&Number(index)>=0&&Number(index)<activeBook.chapters.length){chapterIndex=Number(index);renderChapter();}},
   getActiveBook:()=>activeBook,
   getActiveChapter:()=>chapterIndex,
+  setProgress:percent=>{
+   if(!activeBook)return;
+   const pct=Math.max(0,Math.min(100,Number(percent)||0)),map=progressMap(),key=String(activeBook.id),old=map[key]||{};
+   const chapterProgress={...(old.chapterProgress||{}),[chapterIndex]:pct};
+   map[key]={...old,percent:pct,chapterProgress,...(pct>=100?{finished:true,finishedAt:old.finishedAt||Date.now()}:{}),chapterIndex,chapterTitle:(activeBook.chapters[chapterIndex]&&activeBook.chapters[chapterIndex].title)||("Chapter "+(chapterIndex+1)),lastRead:Date.now()};
+   writeStore(PROGRESS_KEY,map);
+   window.dispatchEvent(new CustomEvent("clickers:progress-updated",{detail:{book:activeBook,chapterIndex,percent:pct}}));
+  },
   toast
  };
  window.dispatchEvent(new CustomEvent("clickers:catalogue-ready",{detail:{books:books.slice()}}));
@@ -132,10 +140,11 @@ function renderChapter(){
 }
 function updateReaderTheme(theme){
  const panel=document.querySelector(".reader-panel");if(!panel)return;
+ const mode=["paper","warm"].includes(theme)?theme:"warm";
  panel.classList.remove("reader-theme-paper","reader-theme-warm","reader-theme-night");
- panel.classList.add("reader-theme-"+(theme||"paper"));
- const prefs=readStore(PREF_KEY,{});prefs.theme=theme||"paper";writeStore(PREF_KEY,prefs);
- document.querySelectorAll("[data-reader-theme]").forEach(btn=>btn.classList.toggle("active",btn.dataset.readerTheme===(theme||"paper")));
+ panel.classList.add("reader-theme-"+mode);
+ const prefs=readStore(PREF_KEY,{});prefs.theme=mode;writeStore(PREF_KEY,prefs);
+ document.querySelectorAll("[data-reader-theme]").forEach(btn=>btn.classList.toggle("active",btn.dataset.readerTheme===mode));
 }
 function updateReaderSize(delta){
  readerFontSize=Math.min(27,Math.max(15,readerFontSize+delta));

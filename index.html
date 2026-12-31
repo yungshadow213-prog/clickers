@@ -1,79 +1,187 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0c111e"><meta name="description" content="Clickers — a living digital library for readers. Discover books, keep your place and enter the reading room.">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Clickers"><meta property="og:title" content="Clickers — Read beyond"><meta property="og:description" content="Find your next favourite book. Keep your place. Stay for the words.">
-<title>Clickers — Read beyond</title>
+<meta name="theme-color" content="#F6F2EA">
+<meta name="description" content="Clickers — a quieter sanctuary for great books. Discover, read and return to your private shelf.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Clickers">
+<meta property="og:title" content="Clickers — Read Beyond"><meta property="og:description" content="A quieter sanctuary for great books.">
+<title>Clickers — A quieter sanctuary for great books</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
-<link rel="stylesheet" href="./dashboard.css?v=20261231">
+<link rel="stylesheet" href="./sanctuary.css?v=20261231">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
-<body class="cl-page" data-room="classics">
-<div class="cl-ambient" aria-hidden="true"><div class="cl-nebula cl-nebula-one"></div><div class="cl-nebula cl-nebula-two"></div><div class="cl-starfield"></div><div class="cl-dust-layer" id="cl-dust-layer"></div></div>
-<header class="cl-topbar">
-<a class="cl-brand" href="./index.html" aria-label="Clickers home"><span class="cl-brand-mark">▣</span><span class="cl-brand-word">Clickers<small>READ BEYOND</small></span></a>
-<nav class="cl-main-nav" aria-label="Main navigation"><a class="active" href="#home">Home</a><a href="#continue">Library</a><a href="#genres">Genres</a><a href="./saved.html">Lists</a><a href="#community">Community</a><a href="#about">About</a></nav>
-<div class="cl-header-actions">
-<label class="cl-search"><span aria-hidden="true">⌕</span><input id="cl-search" type="search" placeholder="Search books, authors..." aria-label="Search books and authors"><kbd>/</kbd></label>
-<button class="cl-icon-button" id="cl-theme-toggle" type="button" aria-label="Toggle ambient theme" title="Change atmosphere">☾</button><button class="cl-icon-button" id="cl-ambience-button" type="button" aria-label="Toggle library ambience" aria-pressed="false" title="Library ambience">♫</button>
-<button class="cl-icon-button cl-notification-button" id="cl-notifications" type="button" aria-label="Notifications" aria-expanded="false">♧<i></i></button>
-<a class="cl-avatar" href="#activity" aria-label="Your reading activity">R</a>
-<span class="cl-streak"><b>♨</b><span><strong>12</strong><small>day streak</small></span></span>
-<button class="cl-icon-button cl-menu" id="cl-mobile-menu" type="button" aria-label="Open navigation">☰</button>
-</div>
-<div class="cl-popover cl-notice-popover" id="cl-notice-popover" hidden><strong>Your library is ready.</strong><p>New stories and your reading progress will appear here.</p><a href="#continue">Return to your shelf ↗</a></div>
+<body class="sanctuary-page">
+<div class="sanctuary-wall" aria-hidden="true"><div class="window-light"></div><div class="wall-grain"></div></div>
+<header class="sanctuary-header">
+  <a class="sanctuary-brand" href="#home" aria-label="Clickers home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><path d="M4 8.5 15.8 6l12.2 2.5v17L16 23 4 25.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 6.5V23 M4.5 8.5 16 11l11.5-2.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span><span class="brand-lockup">Clickers<small>READ BEYOND</small></span></a>
+  <nav class="sanctuary-nav" aria-label="Main navigation">
+    <a class="active" href="#home" data-nav="home">Home</a>
+    <a href="#library" data-nav="library">Library</a>
+    <a href="#genres" data-nav="genres">Genres</a>
+    <a href="#lists" data-nav="lists">Lists</a>
+    <a href="#community" data-nav="community">Community</a>
+  </nav>
+  <div class="sanctuary-actions">
+    <label class="sanctuary-search"><span>⌕</span><input id="sanctuary-search" type="search" placeholder="Search books, authors..." aria-label="Search books and authors"><kbd>/</kbd></label>
+    <button class="plain-icon notification-trigger" id="sanctuary-notifications" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7-2.5 9h17C20.5 16 18 16 18 9Z"/><path d="M10 21h4"/></svg><i></i></button>
+    <a class="profile-avatar" id="sanctuary-profile" href="#activity" aria-label="Your reading profile">R</a>
+    <button class="streak-pill" id="streak-open" type="button"><span>♨</span><b id="header-streak-count">0</b> Day Streak</button>
+    <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+  </div>
+  <div class="header-popover" id="notification-popover" hidden><strong>Your reading room</strong><p>New chapters, reading notes and saved books will appear here.</p><a href="#library">Visit your library →</a></div>
 </header>
-<aside class="cl-rail" aria-label="Quick navigation">
-<a class="active" href="#home" aria-label="Home" title="Home"><span>⌂</span><small>Home</small></a><a href="#continue" aria-label="Library" title="Library"><span>▤</span><small>Library</small></a><a href="#genres" aria-label="Genres" title="Genres"><span>◉</span><small>Genres</small></a><a href="./saved.html" aria-label="Bookmarks" title="Bookmarks"><span>♧</span><small>Bookmarks</small></a><a href="#continue" aria-label="History" title="History"><span>◷</span><small>History</small></a><a href="#activity" aria-label="Profile" title="Profile"><span>♙</span><small>Profile</small></a><button id="cl-settings" type="button" aria-label="Settings" title="Settings"><span>⚙</span><small>Settings</small></button>
+
+<aside class="sanctuary-rail" aria-label="Quick navigation">
+  <a class="active" href="#home" data-rail="home"><span>⌂</span><small>Home</small></a>
+  <a href="#library" data-rail="library"><span>▤</span><small>Library</small></a>
+  <a href="#genres" data-rail="genres"><span>⌘</span><small>Genres</small></a>
+  <a href="#lists" data-rail="lists"><span>♧</span><small>Bookmarks</small></a>
+  <a href="#continue" data-rail="continue"><span>◷</span><small>History</small></a>
+  <a href="#activity" data-rail="activity"><span>♙</span><small>Profile</small></a>
+  <button id="preferences-open" type="button"><span>⚙</span><small>Settings</small></button>
 </aside>
-<main class="cl-main">
-<section class="cl-hero" id="home">
-<div class="cl-hero-copy"><p class="cl-eyebrow"><span></span> YOUR NEXT STORY AWAITS</p><h1>Find your next<br><em>favourite book.</em></h1>
-<p class="cl-hero-description">Immerse yourself in thousands of stories.<br>Read anytime, anywhere — on PC, tablet &amp; mobile.</p>
-<div class="cl-hero-actions"><button class="cl-button cl-button-gold" id="cl-start-reading" type="button">Start Reading <span>→</span></button><a class="cl-button cl-button-glass" href="#continue"><span>▷</span> Browse Library</a></div>
-<div class="cl-stats" aria-label="Library community statistics"><div><strong>12K+</strong><small>Books</small></div><i></i><div><strong>8K+</strong><small>Authors</small></div><i></i><div><strong>1.2M</strong><small>Readers</small></div><div class="cl-stat-chip"><b>◷</b> Avg. 18 min read</div><div class="cl-stat-chip"><b>▱</b> <span id="cl-saved-stat">0</span> titles saved</div></div>
-<p class="cl-hero-footnote">A quieter place to discover, read and return.</p></div>
-<div class="cl-hero-stage"><canvas id="cl-shelf-scene" aria-label="Interactive three-dimensional walnut bookshelf with hardcover books"></canvas><div class="cl-stage-glow" aria-hidden="true"></div>
-<div class="cl-current-card" id="cl-current-card"><div class="cl-current-top"><span>Currently Reading <i></i></span><button type="button" data-current-bookmark aria-label="Bookmark current book">♧</button></div>
-<div class="cl-current-main"><div class="cl-current-cover cl-cover-dorian"><span>THE PICTURE<br>OF DORIAN<br>GRAY</span><small>OSCAR WILDE</small></div><div><strong id="cl-current-title">A story is waiting</strong><small id="cl-current-author">Choose a book to begin</small></div></div>
-<div class="cl-current-progress"><span id="cl-current-progress-fill"></span></div><div class="cl-current-meta"><span id="cl-current-chapter">Your reading desk</span><b id="cl-current-percent">Ready</b></div><button class="cl-current-play" id="cl-current-continue" type="button" aria-label="Continue reading">▶</button></div>
-<div class="cl-stage-caption"><span>THE PRIVATE LIBRARY</span><small>MOVE TO EXPLORE / SELECT A BOOK</small></div><span class="cl-stage-index">COLLECTION 01 <i>—</i> THE WALNUT ROOM</span></div>
-</section>
-<section class="cl-section cl-continue-section" id="continue"><div class="cl-section-heading"><div><p class="cl-eyebrow"><span></span> PICK UP WHERE YOU LEFT OFF</p><h2>Continue Reading</h2></div><a href="./saved.html" class="cl-view-all">View all <span>→</span></a></div><div class="cl-continue-track" id="cl-continue-track"></div></section>
-<section class="cl-section" id="trending"><div class="cl-section-heading"><div><p class="cl-eyebrow"><span></span> READER FAVOURITES</p><h2>Trending This Week</h2></div><a href="#classics" class="cl-view-all">View all <span>→</span></a></div><div class="cl-trending-row" id="cl-trending-row"></div></section>
-<section class="cl-discovery-layout cl-section" id="genres"><div class="cl-genre-column"><div class="cl-section-heading"><div><p class="cl-eyebrow"><span></span> FIND YOUR NEXT WORLD</p><h2>Browse by Genre</h2></div><a href="#classics" class="cl-view-all">View all <span>→</span></a></div>
-<div class="cl-genre-grid">
-<button class="cl-genre-card cl-genre-fiction" type="button" data-room="classics"><span class="cl-genre-art"><i></i><b></b></span><span><strong>Fiction</strong><small>Curated stories</small></span><em>↗</em></button>
-<button class="cl-genre-card cl-genre-fantasy" type="button" data-room="fantasy"><span class="cl-genre-art"><i></i><b></b></span><span><strong>Fantasy</strong><small>Myths &amp; magic</small></span><em>↗</em></button>
-<button class="cl-genre-card cl-genre-mystery" type="button" data-room="mystery"><span class="cl-genre-art"><i></i><b></b></span><span><strong>Mystery</strong><small>Secrets &amp; suspense</small></span><em>↗</em></button>
-<button class="cl-genre-card cl-genre-romance" type="button" data-room="romance"><span class="cl-genre-art"><i></i><b></b></span><span><strong>Romance</strong><small>Love &amp; longing</small></span><em>↗</em></button>
-<button class="cl-genre-card cl-genre-scifi" type="button" data-room="scifi"><span class="cl-genre-art"><i></i><b></b></span><span><strong>Sci-Fi</strong><small>Worlds beyond</small></span><em>↗</em></button>
-<button class="cl-genre-card cl-genre-nonfiction" type="button" data-room="nonfiction"><span class="cl-genre-art"><i></i><b></b></span><span><strong>Non-Fiction</strong><small>Ideas &amp; insight</small></span><em>↗</em></button>
-</div></div>
-<aside class="cl-activity-card" id="activity"><div class="cl-section-heading"><div><p class="cl-eyebrow"><span></span> YOUR READING LIFE</p><h2>Your Activity</h2></div><span class="cl-activity-live">● LIVE</span></div>
-<div class="cl-streak-heading"><span>Reading Streak</span><b><span id="cl-streak-days">12</span> days</b></div><div class="cl-week-days" id="cl-week-days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-<div class="cl-activity-stats"><div><strong id="cl-bookmark-count">0</strong><small>Bookmarks</small></div><div><strong id="cl-highlight-count">0</strong><small>Highlights</small></div><div><strong id="cl-reading-time">0h 0m</strong><small>This week</small></div></div><div class="cl-activity-rank"><span>YOU'RE BUILDING YOUR READING HABIT</span><b>✦</b></div></aside></section>
-<section class="cl-section cl-classics-section" id="classics"><div class="cl-section-heading"><div><p class="cl-eyebrow"><span></span> A SHELF SELECTED FOR YOU</p><h2>Because You Read Classics</h2></div><a href="./store.html" class="cl-view-all">Explore library <span>→</span></a></div><div class="cl-classics-row" id="cl-classics-row"></div></section>
-<section class="cl-community-strip" id="community"><div><p class="cl-eyebrow"><span></span> STORIES ARE BETTER SHARED</p><h2>Every reader brings<br><em>a different world.</em></h2><p>Save the passages that stay with you. Build a library that feels like yours.</p></div><a class="cl-button cl-button-gold" href="./saved.html">Open your lists <span>→</span></a></section>
+
+<main class="sanctuary-main">
+  <section class="sanctuary-hero" id="home">
+    <div class="hero-copy">
+      <p class="eyebrow"><span></span> YOUR NEXT STORY AWAITS</p>
+      <h1>A quieter <em>sanctuary</em><br>for great books.</h1>
+      <p class="hero-intro">Immerse yourself in thoughtfully curated stories and classics.<br>Read anytime, anywhere — on PC, tablet &amp; mobile.</p>
+      <div class="hero-actions">
+        <button class="button button-primary" id="start-reading" type="button">Start Reading <span>→</span></button>
+        <a class="button button-outline" href="#library">Browse Library</a>
+      </div>
+      <div class="hero-proof" aria-label="Clickers library statistics">
+        <div><strong>12K+</strong><small>Books</small></div><i></i>
+        <div><strong>8K+</strong><small>Authors</small></div><i></i>
+        <div><strong>1.2M</strong><small>Readers</small></div>
+        <span class="proof-pill">◷ &nbsp;Avg. 18 min read</span>
+        <span class="proof-pill">♧ &nbsp;<b id="saved-total">0</b> titles saved</span>
+      </div>
+    </div>
+    <div class="hero-architecture">
+      <div class="sunbeam sunbeam-one"></div><div class="sunbeam sunbeam-two"></div>
+      <div class="private-shelf-heading"><span>YOUR PRIVATE SHELF</span><small>PINNED FOR EASY RETURN</small></div>
+      <div class="hero-shelf-frame">
+        <canvas id="private-shelf-scene" aria-label="Three-dimensional light oak shelf holding your pinned books"></canvas>
+        <div class="shelf-hint">HOVER TO PREVIEW · SELECT TO READ</div>
+      </div>
+      <div class="currently-reading-card" id="currently-reading-card">
+        <div class="current-card-head"><span>Currently Reading</span><i></i></div>
+        <div class="current-card-book">
+          <div class="current-mini-cover" id="current-mini-cover"></div>
+          <div class="current-book-copy"><strong id="current-book-title">Your shelf is waiting</strong><small id="current-book-author">Pin a book to keep it close</small><span id="current-book-chapter">Choose a story to begin</span></div>
+        </div>
+        <div class="current-progress-track"><span id="current-progress"></span></div>
+        <div class="current-card-foot"><span id="current-progress-label">Ready when you are</span><button id="current-resume" type="button">Resume Reading →</button></div>
+      </div>
+      <div class="shelf-caption"><strong>THE PRIVATE LIBRARY</strong><small>YOUR BOOKS, WITHIN REACH</small></div>
+    </div>
+  </section>
+
+  <section class="content-section continue-section" id="continue">
+    <div class="section-heading"><div><p class="eyebrow"><span></span> PICK UP WHERE YOU LEFT OFF</p><h2>Continue Reading</h2></div><a href="#library" class="text-link">View all <span>→</span></a></div>
+    <div class="oak-gallery"><div class="oak-books-row" id="continue-books" aria-live="polite"></div><div class="oak-ledge" aria-hidden="true"><i></i></div></div>
+  </section>
+
+  <section class="content-section genre-section" id="genres">
+    <div class="section-heading"><div><p class="eyebrow"><span></span> ROOMS FOR EVERY KIND OF READER</p><h2>Explore the collection</h2><p class="section-intro">Choose a wing. Find a different kind of quiet.</p></div><a href="#library" class="text-link">All books <span>→</span></a></div>
+    <div class="genre-tabs" id="genre-tabs" role="tablist" aria-label="Book genres">
+      <button class="active" type="button" data-genre="All Wings" role="tab" aria-selected="true">All Wings</button>
+      <button type="button" data-genre="Classics" role="tab" aria-selected="false">Literary Classics</button>
+      <button type="button" data-genre="Modern Fiction" role="tab" aria-selected="false">Modern Fiction</button>
+      <button type="button" data-genre="Philosophy" role="tab" aria-selected="false">Philosophy &amp; Essays</button>
+      <button type="button" data-genre="Mystery" role="tab" aria-selected="false">Mystery &amp; Noir</button>
+      <button type="button" data-genre="Poetry" role="tab" aria-selected="false">Poetry</button>
+      <button type="button" data-genre="Sci-Fi" role="tab" aria-selected="false">Sci-Fi</button>
+    </div>
+    <div class="genre-intro-card"><div><span class="genre-room-index">THE READING WINGS / <b id="genre-count">07</b></span><h3 id="genre-quote">A classic is a book that keeps finding its way back to you.</h3></div><span class="genre-emblem" id="genre-emblem" aria-hidden="true">⌂</span></div>
+    <div class="genre-rooms-grid" id="genre-rooms">
+      <button class="genre-room-card room-classics active" type="button" data-genre-room="Classics"><span class="room-art"><i class="arch-emblem"></i></span><span class="room-card-copy"><small>THE FIRST WING</small><strong>Literary Classics</strong><em id="room-count-classics">— titles</em></span><b>Browse Wing →</b></button>
+      <button class="genre-room-card room-fiction" type="button" data-genre-room="Modern Fiction"><span class="room-art"><i class="window-emblem"></i></span><span class="room-card-copy"><small>THE SECOND WING</small><strong>Modern Fiction</strong><em id="room-count-fiction">Stories of the present</em></span><b>Browse Wing →</b></button>
+      <button class="genre-room-card room-philosophy" type="button" data-genre-room="Philosophy"><span class="room-art"><i class="olive-emblem">✳</i></span><span class="room-card-copy"><small>THE THIRD WING</small><strong>Philosophy &amp; Essays</strong><em id="room-count-philosophy">Ideas worth keeping</em></span><b>Browse Wing →</b></button>
+      <button class="genre-room-card room-mystery" type="button" data-genre-room="Mystery"><span class="room-art"><i class="key-emblem">⚿</i></span><span class="room-card-copy"><small>THE FOURTH WING</small><strong>Mystery &amp; Noir</strong><em id="room-count-mystery">What lies behind the door</em></span><b>Browse Wing →</b></button>
+      <button class="genre-room-card room-poetry" type="button" data-genre-room="Poetry"><span class="room-art"><i class="poetry-emblem">❧</i></span><span class="room-card-copy"><small>THE FIFTH WING</small><strong>Poetry</strong><em id="room-count-poetry">Language, distilled</em></span><b>Browse Wing →</b></button>
+      <button class="genre-room-card room-scifi" type="button" data-genre-room="Sci-Fi"><span class="room-art"><i class="orbit-emblem">◌</i></span><span class="room-card-copy"><small>THE SIXTH WING</small><strong>Sci-Fi</strong><em id="room-count-scifi">Worlds beyond the familiar</em></span><b>Browse Wing →</b></button>
+    </div>
+    <div class="genre-shelf-heading"><div><span>THE OPEN SHELF</span><h3 id="genre-shelf-title">A selection from Literary Classics</h3></div><span id="genre-result-count">— books</span></div>
+    <div class="genre-books-grid" id="genre-books"></div>
+  </section>
+
+  <section class="content-section library-section" id="library">
+    <div class="section-heading"><div><p class="eyebrow"><span></span> THE COMPLETE READING ROOM</p><h2>Your Library</h2><p class="section-intro">A personal archive of books to read, return to and remember.</p></div><div class="library-view-toggle" role="group" aria-label="Change library layout"><button class="active" data-view="grid" type="button" aria-pressed="true">▦ Grid</button><button data-view="shelf" type="button" aria-pressed="false">▤ Shelf</button></div></div>
+    <div class="library-toolbar">
+      <div class="library-filters" role="tablist" aria-label="Filter your library">
+        <button class="active" type="button" data-status="All Books">All Books</button>
+        <button type="button" data-status="Currently Reading">Currently Reading</button>
+        <button type="button" data-status="Want to Read">Want to Read</button>
+        <button type="button" data-status="Finished">Finished</button>
+        <button type="button" data-status="Highlights">Highlights</button>
+      </div>
+      <div class="library-sort-controls"><label>Sort by <select id="library-sort" aria-label="Sort books"><option value="recent">Recently Read</option><option value="title">Title A–Z</option><option value="author">Author</option></select></label><span id="library-count">— titles</span></div>
+    </div>
+    <div class="library-grid" id="library-books" aria-live="polite"></div>
+  </section>
+
+  <section class="content-section lists-section" id="lists">
+    <div class="section-heading"><div><p class="eyebrow"><span></span> THINGS YOU WANT TO KEEP CLOSE</p><h2>Your Lists</h2><p class="section-intro">A private place for saved books, pinned favourites and passages worth remembering.</p></div><a href="./saved.html" class="text-link">Full saved library <span>→</span></a></div>
+    <div class="list-tabs" role="tablist" aria-label="Your reading lists">
+      <button class="active" type="button" data-list-tab="Private Shelf">Private Shelf</button>
+      <button type="button" data-list-tab="Saved for Later">Saved for Later</button>
+      <button type="button" data-list-tab="Highlights">Highlights</button>
+      <button type="button" data-list-tab="Notes">Notes</button>
+    </div>
+    <div class="lists-content" id="lists-content" aria-live="polite"></div>
+  </section>
+  <section class="activity-band content-section" id="activity">
+    <div><p class="eyebrow"><span></span> YOUR READING YEAR</p><h2>Make room for<br><em>one more chapter.</em></h2><p>Your streak, goals and small reading rituals live in one quiet place.</p></div>
+    <button class="button button-outline" id="activity-streak-open" type="button">View reading goals →</button>
+  </section>
+  <section class="community-section content-section" id="community"><div><p class="eyebrow"><span></span> GOOD STORIES ARE MEANT TO BE SHARED</p><h2>A library can be<br><em>a kind of home.</em></h2><p>Keep the passages that stay with you. Build a reading life that feels like yours.</p></div><a class="button button-primary" href="./saved.html">Open your lists →</a></section>
 </main>
-<footer class="cl-footer" id="about"><a class="cl-brand" href="./index.html"><span class="cl-brand-mark">▣</span><span class="cl-brand-word">Clickers<small>READ BEYOND</small></span></a><span>Read. Click. Escape.</span><nav><a href="./author.html">Author Studio</a><a href="./store.html">Bookshop</a><a href="./saved.html">My Library</a><a href="#community">Community</a></nav><small>© <span id="cl-year"></span> Clickers. A world for readers.</small></footer>
 
-<div class="cl-overlay" id="cl-inspection" aria-hidden="true"><div class="cl-inspection-backdrop" data-inspection-close></div><section class="cl-inspection-panel" role="dialog" aria-modal="true" aria-labelledby="cl-inspection-title"><button class="cl-modal-close" type="button" data-inspection-close aria-label="Close inspection">×</button><p class="cl-eyebrow"><span></span> BOOK INSPECTION / 01</p>
-<div class="cl-inspection-layout"><div class="cl-inspection-stage" id="cl-inspection-stage"><div class="cl-inspection-book" id="cl-inspection-book" tabindex="0" aria-label="Drag to rotate the three-dimensional book"><div class="cl-inspect-pages"></div><div class="cl-inspect-back" id="cl-inspect-back"></div><div class="cl-inspect-front" id="cl-inspect-front"></div><div class="cl-inspect-spine" id="cl-inspect-spine"></div></div><span class="cl-drag-hint">DRAG TO TURN THE BOOK</span></div>
-<div class="cl-inspection-copy"><span class="cl-inspection-kicker" id="cl-inspection-kicker">CURATED CLASSIC</span><h2 id="cl-inspection-title">The Picture of Dorian Gray</h2><p class="cl-inspection-byline" id="cl-inspection-byline">Oscar Wilde</p><p id="cl-inspection-description"></p><div class="cl-inspection-tags" id="cl-inspection-tags"></div><div class="cl-inspection-actions"><button class="cl-button cl-button-gold" id="cl-flip-inside" type="button">Flip Inside <span>→</span></button><button class="cl-button cl-button-quiet" id="cl-inspection-save" type="button">♡ Save to list</button></div><small class="cl-inspection-note">Rotate the cover to read the spine and back-cover synopsis.</small></div></div></section></div>
+<footer class="sanctuary-footer"><a class="sanctuary-brand" href="#home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><path d="M4 8.5 15.8 6l12.2 2.5v17L16 23 4 25.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 6.5V23 M4.5 8.5 16 11l11.5-2.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span><span class="brand-lockup">Clickers<small>READ BEYOND</small></span></a><span>Read. Click. Return.</span><nav><a href="./store.html">Bookshop</a><a href="./author.html">Author Studio</a><a href="./saved.html">Saved books</a></nav><small>© <span id="sanctuary-year"></span> Clickers</small></footer>
 
-<div class="reader" id="reader" aria-hidden="true"><div class="reader-panel cl-reader-shell reader-theme-warm" role="dialog" aria-modal="true" aria-label="Clickers reading view">
-<header class="cl-reader-top" id="cl-reader-top"><button class="cl-reader-back" id="closeReader" type="button">← <span>Back to Library</span></button><div class="cl-reader-book-heading"><span>NOW READING</span><strong id="readerBookTitle">A story begins.</strong></div>
-<label class="cl-chapter-select-label"><span>CHAPTER</span><select id="cl-chapter-selector" aria-label="Choose chapter"></select></label><div class="cl-reader-font-tools"><button id="fontDown" type="button" aria-label="Decrease font size">A−</button><button id="fontUp" type="button" aria-label="Increase font size">A+</button></div>
-<div class="cl-reader-theme-tools" aria-label="Reading atmosphere"><button type="button" data-reader-theme="paper" aria-label="Parchment warm day" title="Parchment · Warm Day">P</button><button type="button" data-reader-theme="warm" class="active" aria-label="Candlelight soft sepia" title="Candlelight · Soft Sepia">C</button><button type="button" data-reader-theme="night" aria-label="Midnight ink" title="Midnight Ink">M</button></div><button class="cl-reader-save" id="readerSave" type="button" aria-label="Bookmark this book">♧</button></header>
-<div class="cl-reader-scroll" id="cl-reader-scroll"><article class="cl-reading-page"><div class="cl-reader-chapter-label" id="readerSubtitle">A QUIET PLACE TO BEGIN</div><h1 id="readerTitle">A story begins.</h1><div class="reader-content cl-reader-content" id="readerContent"></div><div class="cl-reader-end-mark">✦</div></article></div>
-<footer class="cl-reader-bottom" id="cl-reader-bottom"><button id="prevChapter" type="button" disabled>← Previous</button><div class="cl-reader-progress-wrap"><input id="cl-progress-slider" type="range" min="0" max="100" value="0" aria-label="Reading progress"><span id="readerProgress">Preview</span></div><span class="cl-page-count" id="cl-page-count">PAGE 1 / 1</span><button id="nextChapter" type="button" disabled>Next Chapter →</button></footer>
-<div class="cl-selection-menu" id="cl-selection-menu" hidden><button id="cl-highlight-action" type="button">✦ Highlight</button><button id="cl-note-action" type="button">＋ Add note</button></div>
-<div class="cl-note-composer" id="cl-note-composer" hidden><label for="cl-note-text">A note for this passage</label><textarea id="cl-note-text" rows="3" placeholder="Write a thought to keep..."></textarea><div><button id="cl-note-cancel" type="button">Cancel</button><button id="cl-note-save" type="button">Save note</button></div></div><div class="cl-reader-toast" id="cl-reader-toast" role="status" aria-live="polite"></div>
-</div></div>
-<div class="cl-popover cl-settings-popover" id="cl-settings-popover" hidden><strong>Reading preferences</strong><label><input type="checkbox" id="cl-reduced-motion-toggle"> Reduce ambient motion</label><label><input type="checkbox" id="cl-ambience-toggle"> Library ambience sounds</label><a href="./saved.html">Manage saved books ↗</a></div>
-<div class="cl-toast" id="cl-toast" role="status" aria-live="polite"></div>
-<script src="./author-config.js"></script><script src="./books.js"></script><script src="./storefront.js"></script><script src="./library-dashboard.js?v=20261231"></script><script type="module" src="./library-scene.js?v=20261231"></script>
+<div class="sanctuary-modal" id="streak-modal" aria-hidden="true">
+  <div class="modal-scrim" data-close-streak></div>
+  <section class="streak-panel" role="dialog" aria-modal="true" aria-labelledby="streak-title">
+    <button class="modal-close" type="button" data-close-streak aria-label="Close reading goals">×</button>
+    <p class="eyebrow"><span></span> A LITTLE TIME FOR YOURSELF</p><h2 id="streak-title">Your reading rhythm</h2><p class="streak-intro">Small, steady moments add up to a lovely reading life.</p>
+    <div class="daily-goal-card"><div class="daily-goal-top"><span>Today's reading goal</span><strong><b id="minutes-read">0</b> / <span id="goal-minutes-label">30</span> min</strong></div><div class="goal-progress"><span id="goal-progress-fill"></span></div><button id="log-session" type="button">+ 10 min · Log a reading session</button></div>
+    <div class="weekly-rhythm"><div class="streak-subheading"><strong>This week</strong><small>YOUR READING RHYTHM</small></div><div class="week-circles" id="week-circles"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div>
+    <div class="milestone-grid"><div><small>Current streak</small><strong><span id="current-streak">0</span> days</strong></div><div><small>Longest streak</small><strong><span id="longest-streak">0</span> days</strong></div><div><small><span id="completed-year">2026</span> books completed</small><strong><span id="completed-books">0</span> / <span id="annual-goal-value">24</span></strong></div></div>
+    <div class="annual-goal-control"><label for="annual-goal">Your annual book goal</label><div><input type="number" min="1" max="200" id="annual-goal" value="24"><button id="save-annual-goal" type="button">Update goal</button></div></div>
+    <p class="streak-footnote">Your reading activity is stored on this device.</p>
+  </section>
+</div>
+
+<div class="sanctuary-modal" id="preferences-modal" aria-hidden="true">
+  <div class="modal-scrim" data-close-preferences></div>
+  <section class="preferences-panel" role="dialog" aria-modal="true" aria-labelledby="preferences-title"><button class="modal-close" type="button" data-close-preferences aria-label="Close preferences">×</button><p class="eyebrow"><span></span> YOUR READING ROOM</p><h2 id="preferences-title">A few preferences</h2><label><input id="reduced-motion" type="checkbox"> Reduce motion</label><label><input id="ambient-sound" type="checkbox"> Soft page-turn sounds</label><a href="./saved.html">Manage saved books →</a></section>
+</div>
+
+<div class="reader" id="reader" aria-hidden="true">
+  <div class="reader-panel reader-theme-warm" role="dialog" aria-modal="true" aria-label="Clickers reading view">
+    <header class="reader-top-bar" id="reader-top-bar">
+      <button class="reader-back" id="closeReader" type="button">← Back to Sanctuary</button>
+      <div class="reader-title-lockup"><small>NOW READING</small><strong id="readerBookTitle">A story begins.</strong></div>
+      <label class="reader-chapter-control"><small>CHAPTER</small><select id="reader-chapter-select" aria-label="Choose chapter"></select></label>
+      <div class="reader-font-controls"><button id="fontDown" type="button" aria-label="Decrease font size">A−</button><button id="fontUp" type="button" aria-label="Increase font size">A+</button></div>
+      <div class="reader-theme-switches"><button type="button" data-reader-theme="paper" title="Parchment · Warm day" aria-label="Parchment">P</button><button type="button" data-reader-theme="warm" class="active" title="Candlelight · Soft sepia" aria-label="Candlelight">C</button></div>
+      <button class="reader-bookmark" id="readerSave" type="button" aria-label="Bookmark this book">♧</button>
+    </header>
+    <div class="reader-scroll" id="reader-scroll"><article class="reading-page"><p class="reader-chapter-kicker" id="readerSubtitle">A QUIET PLACE TO BEGIN</p><h1 id="readerTitle">A story begins.</h1><div class="reader-content" id="readerContent"></div><div class="reader-end-mark">✦</div></article></div>
+    <div class="reader-selection-menu" id="reader-selection-menu" hidden><button id="reader-highlight" type="button">✦ Highlight</button><button id="reader-note" type="button">＋ Add note</button></div>
+    <div class="reader-note-popover" id="reader-note-popover" hidden><label for="reader-note-text">A note for this passage</label><textarea id="reader-note-text" rows="3" placeholder="Write a thought to keep..."></textarea><div><button id="reader-note-cancel" type="button">Cancel</button><button id="reader-note-save" type="button">Save note</button></div></div>
+    <footer class="reader-bottom-bar" id="reader-bottom-bar"><button id="prevChapter" type="button" disabled>← Previous</button><div class="reader-progress-block"><input id="reader-progress-slider" type="range" min="0" max="100" value="0" aria-label="Reading progress"><span id="readerProgress">Preview</span></div><span id="reader-page-count">PAGE 1 / 1</span><button id="nextChapter" type="button" disabled>Next chapter →</button></footer>
+    <div class="reader-toast" id="reader-toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<div class="sanctuary-toast" id="sanctuary-toast" role="status" aria-live="polite"></div>
+
+<script src="./author-config.js"></script><script src="./books.js"></script><script src="./storefront.js"></script>
+<script src="./library-dashboard.js?v=20261231"></script><script type="module" src="./library-scene.js?v=20261231"></script>
 </body></html>
