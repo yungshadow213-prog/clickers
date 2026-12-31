@@ -16,7 +16,7 @@
   const a=validColor(book.color||pair[0],palette[index%palette.length][0]);
   const b=validColor(book.color2||pair[1],palette[index%palette.length][1]);
   const width=[43,47,42,49,45,44,48][index%7];
-  const height=[171,184,160,179,169,188,174][index%7];
+  const height=[205,214,200,209,202,218,206][index%7];
   const top=-height;
   const safeId="spine-"+String(book.id||index).replace(/[^a-z0-9_-]/gi,"");
   const title=titleFor(book);
