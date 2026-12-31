@@ -200,7 +200,7 @@ function bookToReader(book){
 function openCustomReader(){
  const reader=$("reader");reader.classList.add("open");reader.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
  const panel=document.querySelector(".reader-panel");panel.classList.remove("controls-hidden");
- renderCustomChapter();fillChapterSelect();updateBookmarkButton();showReaderControls();startReadingSession();
+ renderCustomChapter();fillChapterSelect();updateBookmarkButton();saveCustomProgress({});showReaderControls();startReadingSession();
 }
 function renderCustomChapter(){
  if(!activeBook)return;
@@ -233,7 +233,7 @@ function saveCustomProgress(extra={}){
 }
 function setChapter(index){
  const count=activeBook?.chapters?.length||0;if(index<0||index>=count)return;
- activeChapter=index;renderCustomChapter();$("reader-scroll").scrollTo({top:0,behavior:reducedMotion()?"auto":"smooth"});playPaperSound();
+ activeChapter=index;renderCustomChapter();saveCustomProgress({});$("reader-scroll").scrollTo({top:0,behavior:reducedMotion()?"auto":"smooth"});playPaperSound();
 }
 function progressForReader(value){
  const pct=Math.max(0,Math.min(100,Number(value)||0));
@@ -251,7 +251,7 @@ function markReadingDay(){
  updateStreakModal();
 }
 function startReadingSession(){
- clearInterval(sessionTimer);readingStartedAt=Date.now();markReadingDay();
+ clearInterval(sessionTimer);readingStartedAt=Date.now();
  sessionTimer=setInterval(()=>{const mins=Math.floor((Date.now()-readingStartedAt)/60000);if(mins>0){addReadingMinutes(1);readingStartedAt=Date.now()}},60000)
 }
 function stopReadingSession(){clearInterval(sessionTimer);sessionTimer=0}
