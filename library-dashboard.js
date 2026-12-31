@@ -368,9 +368,21 @@ function handlePinAndOpen(e){
  const open=e.target.closest("[data-open-book]");if(open){const book=findBook(open.dataset.openBook);bookToReader(book);return true}
  return false
 }
+function initSectionNavigation(){
+ const sections=["home","continue","genres","library","lists","activity","community"].map(id=>$(id)).filter(Boolean);
+ const activate=id=>{
+  const navKey=(id==="continue"||id==="activity")?"library":id;
+  document.querySelectorAll("[data-nav]").forEach(node=>node.classList.toggle("active",node.dataset.nav===navKey));
+  document.querySelectorAll("[data-rail]").forEach(node=>node.classList.toggle("active",node.dataset.rail===id||(id==="continue"&&node.dataset.rail==="library")));
+ };
+ if("IntersectionObserver" in window){
+  const io=new IntersectionObserver(entries=>{const visible=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);if(visible[0])activate(visible[0].target.id)},{rootMargin:"-18% 0px -62% 0px",threshold:[0,.15,.35,.6]});
+  sections.forEach(node=>io.observe(node));
+ }
+}
 function init(){
  $("sanctuary-year").textContent=new Date().getFullYear();
- renderPrivateShelf();renderContinue();renderLibrary();setGenre("Classics");renderLists();renderProof();updateStreakModal();
+ renderPrivateShelf();renderContinue();renderLibrary();setGenre("Classics");renderLists();renderProof();updateStreakModal();initSectionNavigation();
  const initial=hoveredBook||currentBook();updateCurrentCard(initial);
  $("start-reading").addEventListener("click",()=>bookToReader(currentBook()));
  $("current-resume").addEventListener("click",()=>bookToReader(hoveredBook||currentBook()));
