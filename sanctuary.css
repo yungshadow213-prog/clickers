@@ -292,3 +292,22 @@ body.sanctuary-page :focus-visible{outline:2px solid var(--s-terra);outline-offs
 .library-grid.shelf-view .library-book-card h3{align-self:end}
 .library-grid.shelf-view .library-card-progress{margin-top:5px}
 .library-grid.shelf-view .library-card-actions{grid-column:2}
+
+.lists-section{margin-top:34px;padding-top:28px;border-top:1px solid rgba(44,34,25,.09)}
+.list-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0 15px}
+.list-tabs button{padding:7px 12px;border:1px solid rgba(50,39,29,.13);border-radius:18px;background:rgba(255,253,249,.48);color:#71665D;font-size:8px}
+.list-tabs button:hover,.list-tabs button.active{border-color:rgba(140,74,50,.28);background:#EFE4D9;color:var(--s-terra)}
+.lists-content{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.saved-passage{padding:15px;border:1px solid rgba(48,37,26,.1);background:rgba(255,253,249,.66)}
+.saved-passage>small{color:#967B61;font:6px var(--s-mono);letter-spacing:.1em}
+.saved-passage blockquote{margin:10px 0;color:#3B2C22;font:italic 18px/1.35 var(--s-serif)}
+.saved-passage p{color:#75695F;font-size:9px;line-height:1.6}
+.saved-passage button{margin-top:7px;padding:0;border:0;background:none;color:var(--s-terra);font-size:7px;font-weight:700}
+@media(max-width:900px){.lists-content{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.lists-content{grid-template-columns:repeat(2,minmax(0,1fr))}.list-tabs{gap:4px}.list-tabs button{padding:6px 8px;font-size:6px}}
+/* Keep the wall's natural daylight while shifting the reflected warmth inside each genre wing. */
+body[data-wing="philosophy"] .sunbeam-one{background:rgba(242,246,224,.68)}
+body[data-wing="mystery"] .sunbeam-one{background:rgba(227,239,238,.64)}
+body[data-wing="poetry"] .sunbeam-one{background:rgba(255,238,232,.66)}
+body[data-wing="sci-fi"] .sunbeam-one{background:rgba(233,239,250,.66)}
+body[data-wing="modern-fiction"] .sunbeam-one{background:rgba(255,244,232,.66)}
