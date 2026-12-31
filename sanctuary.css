@@ -452,3 +452,197 @@ body.sanctuary-page{
 @media(prefers-reduced-motion:reduce){
  .private-shelf-art .private-shelf-book,.editorial-book{transition:none!important}
 }
+
+
+/* ==========================================================
+   CLICKERS HOME — VISIBLE REFERENCE-SCALE RECOMPOSITION
+   This intentionally replaces the previous compact desktop
+   sizing. It changes the actual page geometry, not just tint.
+   ========================================================== */
+:root{
+  --paper:#F6F2EA;
+  --ink:#1E1916;
+  --muted:#6E655F;
+  --terra:#8C4A32;
+  --oak:#D5B895;
+}
+html,body.sanctuary-page{min-height:100%;background:#F6F2EA!important;color:#1E1916}
+.sanctuary-wall{
+  position:fixed;inset:0;z-index:-2;
+  background:linear-gradient(125deg,#F8F5EE 0%,#F3EDE2 46%,#E7DFD2 100%)!important;
+}
+.window-light{
+  position:absolute;inset:-8%;opacity:.72;filter:blur(22px);
+  background:
+    linear-gradient(112deg,transparent 0 12%,rgba(255,255,248,.82) 17%,rgba(255,255,248,.18) 25%,transparent 32% 100%),
+    linear-gradient(112deg,transparent 0 40%,rgba(255,255,248,.68) 46%,rgba(255,255,248,.12) 54%,transparent 61% 100%)!important;
+}
+.wall-grain{opacity:.08!important}
+.sanctuary-header{
+  position:fixed!important;z-index:50;top:18px!important;left:3.1vw!important;right:3.1vw!important;
+  height:66px!important;padding:0 25px!important;
+  display:grid!important;grid-template-columns:230px 1fr auto!important;gap:24px!important;
+  border:1px solid rgba(30,25,22,.09)!important;border-radius:15px!important;
+  background:rgba(255,253,249,.88)!important;
+  box-shadow:0 7px 25px rgba(73,55,37,.075),inset 0 1px rgba(255,255,255,.92)!important;
+  backdrop-filter:blur(18px)!important;
+}
+.sanctuary-brand{gap:10px!important}
+.brand-icon{width:34px!important;height:34px!important;color:#A88B5E!important}
+.brand-lockup{font:600 27px/.78 "Cormorant Garamond",Georgia,serif!important;color:#1E1916!important}
+.brand-lockup small{display:block;margin-top:7px;font:600 8px/1 "Plus Jakarta Sans",sans-serif!important;letter-spacing:.19em;color:#766B61!important}
+.sanctuary-nav{display:flex!important;justify-content:center!important;gap:clamp(18px,2.3vw,36px)!important}
+.sanctuary-nav a{font:500 13px "Plus Jakarta Sans",sans-serif!important;color:#6E655F!important}
+.sanctuary-nav a.active{font-weight:700!important;color:#1E1916!important}
+.sanctuary-actions{gap:17px!important}
+.sanctuary-search{width:270px!important;height:38px!important;border-radius:30px!important;background:#EFECE4!important;border:1px solid rgba(30,25,22,.07)!important}
+.sanctuary-search input{font:11px "Plus Jakarta Sans",sans-serif!important}
+.profile-avatar{width:36px!important;height:36px!important}
+.streak-pill{height:36px!important;padding:0 14px!important;border-radius:30px!important;background:#EFECE4!important;font-size:10px!important}
+.sanctuary-rail{
+  position:fixed!important;z-index:40;left:3.1vw!important;top:48%!important;transform:translateY(-50%)!important;
+  width:66px!important;padding:11px 6px!important;gap:5px!important;
+  border:1px solid rgba(30,25,22,.09)!important;border-radius:18px!important;
+  background:rgba(255,253,249,.9)!important;box-shadow:0 10px 30px rgba(71,53,35,.09)!important;
+  backdrop-filter:blur(17px)!important;
+}
+.sanctuary-rail a,.sanctuary-rail button{min-height:57px!important;color:#766B61!important}
+.sanctuary-rail a span,.sanctuary-rail button span{font-size:19px!important}
+.sanctuary-rail a small,.sanctuary-rail button small{font-size:8px!important}
+.sanctuary-rail a.active{color:#8C4A32!important;background:rgba(140,74,50,.07)!important}
+.sanctuary-main{
+  width:min(1160px,calc(100% - 220px))!important;
+  max-width:1160px!important;
+  margin:0 auto!important;
+  padding:142px 0 55px!important;
+}
+.sanctuary-hero{
+  display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)!important;
+  align-items:center!important;gap:42px!important;
+  min-height:425px!important;padding:0!important;
+}
+.hero-copy{padding:0!important;max-width:520px}
+.eyebrow{font:600 10px "Plus Jakarta Sans",sans-serif!important;letter-spacing:.17em!important;color:#806F60!important}
+.eyebrow span{width:17px!important;background:#A47A5C!important}
+.hero-copy h1{
+  margin:24px 0 18px!important;
+  font:500 clamp(58px,5vw,72px)/.94 "Cormorant Garamond",Georgia,serif!important;
+  letter-spacing:-.035em!important;color:#1E1916!important;
+}
+.hero-copy h1 em{color:#4A3026!important;font-style:italic!important}
+.hero-intro{max-width:430px;font:400 14px/1.8 "Plus Jakarta Sans",sans-serif!important;color:#5C534E!important}
+.hero-actions{display:flex!important;gap:13px!important;margin-top:27px!important}
+.button{min-height:46px!important;padding:0 23px!important;border-radius:30px!important;font:600 11px "Plus Jakarta Sans",sans-serif!important}
+.button-primary{background:#8C4A32!important;color:#FAF7F2!important;box-shadow:0 7px 17px rgba(140,74,50,.17)!important}
+.button-outline{background:rgba(255,253,249,.36)!important;border:1px solid rgba(30,25,22,.2)!important;color:#1E1916!important}
+.hero-proof{display:flex!important;align-items:center!important;gap:16px!important;margin-top:29px!important;flex-wrap:wrap!important}
+.hero-proof>div strong{font:600 27px/1 "Cormorant Garamond",Georgia,serif!important;color:#1E1916!important}
+.hero-proof>div small{font:500 9px "Plus Jakarta Sans",sans-serif!important;color:#6E655F!important}
+.hero-proof>i{height:30px!important;background:rgba(30,25,22,.13)!important}
+.proof-pill{padding:7px 10px!important;border-radius:20px!important;background:rgba(255,253,249,.42)!important;border:1px solid rgba(30,25,22,.09)!important;font:500 8px "Plus Jakarta Sans",sans-serif!important;color:#6E655F!important}
+.hero-architecture{
+  position:relative!important;width:100%!important;height:400px!important;margin:0!important;
+}
+.sunbeam{opacity:.72!important;filter:blur(15px)!important}
+.hero-shelf-frame{position:absolute!important;left:0!important;right:0!important;top:75px!important;height:245px!important}
+.private-shelf-art{width:100%!important;height:100%!important;overflow:visible!important;perspective:1200px!important}
+.private-shelf-art svg{width:100%!important;height:100%!important;overflow:visible!important}
+.private-shelf-art .private-shelf-book{transform-origin:50% 100%!important;transition:transform .42s cubic-bezier(.2,.8,.2,1),filter .42s!important}
+.private-shelf-art .private-shelf-book:hover,.private-shelf-art .private-shelf-book:focus-visible{
+  transform:translate3d(0,-15px,20px) rotateY(-6deg) scale(1.035)!important;
+  filter:drop-shadow(9px 16px 9px rgba(72,52,34,.23))!important;
+}
+.currently-reading-card{
+  position:absolute!important;z-index:4!important;right:0!important;top:20px!important;
+  width:245px!important;padding:15px 16px 13px!important;
+  border:1px solid rgba(30,25,22,.1)!important;border-radius:13px!important;
+  background:rgba(255,253,249,.9)!important;
+  box-shadow:0 16px 38px rgba(75,57,39,.13),inset 0 1px rgba(255,255,255,.96)!important;
+  backdrop-filter:blur(17px)!important;
+}
+.current-card-head{font-size:10px!important}
+.current-card-book{gap:12px!important;margin:13px 0!important}
+.current-mini-cover{width:45px!important;height:62px!important;flex:0 0 45px!important}
+.current-book-copy strong{font:600 13px "Cormorant Garamond",Georgia,serif!important}
+.current-book-copy small,.current-book-copy span{font:9px "Plus Jakarta Sans",sans-serif!important}
+.current-card-foot{font-size:8px!important}
+.current-card-foot button{font-size:9px!important}
+.shelf-caption{position:absolute!important;left:0!important;right:0!important;bottom:17px!important;text-align:center!important}
+.shelf-caption strong{font:700 10px "Plus Jakarta Sans",sans-serif!important;letter-spacing:.19em!important;color:#34271F!important}
+.shelf-caption small{display:block;margin-top:5px!important;font:500 8px "Plus Jakarta Sans",sans-serif!important;letter-spacing:.12em!important;color:#88796B!important}
+.content-section{margin:35px 0 48px!important}
+.continue-section{margin-top:28px!important}
+.section-heading{display:flex!important;align-items:end!important;justify-content:space-between!important;margin-bottom:20px!important}
+.section-heading h2{font:600 34px/.98 "Cormorant Garamond",Georgia,serif!important;color:#211B17!important}
+.section-heading .eyebrow{margin-bottom:8px!important}
+.text-link{font:600 10px "Plus Jakarta Sans",sans-serif!important;color:#8C4A32!important}
+.oak-gallery{position:relative!important;padding-bottom:22px!important}
+.oak-books-row{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:24px!important;padding:0 20px!important;align-items:end!important;
+}
+.book-ledger-card{min-width:0!important}
+.book-card-action{height:190px!important;display:flex!important;align-items:end!important;justify-content:center!important}
+.editorial-book{
+  width:clamp(105px,9vw,132px)!important;height:180px!important;
+  filter:drop-shadow(7px 11px 8px rgba(72,52,34,.18))!important;
+  transition:transform .38s cubic-bezier(.2,.8,.2,1),filter .38s!important;
+}
+.book-ledger-card:hover .editorial-book,.book-ledger-card:focus-within .editorial-book{
+  transform:translateY(-11px) rotateY(-4deg) rotateX(1deg)!important;
+  filter:drop-shadow(11px 17px 10px rgba(72,52,34,.24))!important;
+}
+.ledger-title{margin-top:15px!important;font:600 12px "Cormorant Garamond",Georgia,serif!important;color:#1E1916!important}
+.ledger-author,.ledger-chapter{font:400 9px "Plus Jakarta Sans",sans-serif!important;color:#6E655F!important}
+.ledger-progress{height:3px!important;margin-top:10px!important;background:rgba(140,74,50,.15)!important}
+.ledger-progress span{background:#8C4A32!important}
+.oak-ledge{
+  position:absolute!important;z-index:-1!important;left:0!important;right:0!important;top:176px!important;height:22px!important;
+  border-radius:2px!important;
+  background:linear-gradient(180deg,#E8D4B6 0%,#D6B991 18%,#C39E75 35%,#DDC39F 53%,#C5A17A 84%,#AD865E 100%)!important;
+  box-shadow:0 14px 22px rgba(94,67,43,.18),0 3px 6px rgba(81,59,39,.12),inset 0 1px rgba(255,255,255,.82)!important;
+}
+.oak-ledge i{display:block;height:2px;background:rgba(255,249,235,.5)}
+.genre-section,.library-section,.lists-section{border-top:1px solid rgba(30,25,22,.08)!important;padding-top:30px!important}
+.sanctuary-footer{width:min(1160px,calc(100% - 220px))!important}
+@media(max-width:1120px){
+ .sanctuary-main{width:calc(100% - 150px)!important;padding-top:120px!important}
+ .sanctuary-hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:20px!important}
+ .hero-copy h1{font-size:clamp(48px,5.4vw,62px)!important}
+ .hero-proof{gap:9px!important}
+ .hero-architecture{height:350px!important}
+ .currently-reading-card{width:205px!important}
+ .oak-books-row{gap:12px!important;padding:0 8px!important}
+ .editorial-book{width:clamp(84px,9vw,110px)!important;height:155px!important}
+ .book-card-action{height:165px!important}
+ .oak-ledge{top:150px!important}
+}
+@media(max-width:760px){
+ .sanctuary-header{top:9px!important;left:10px!important;right:10px!important;height:56px!important;display:flex!important;justify-content:space-between!important;padding:0 13px!important}
+ .brand-lockup{font-size:23px!important}
+ .sanctuary-nav{display:none!important}
+ .sanctuary-search{width:min(38vw,190px)!important;height:32px!important}
+ .sanctuary-rail{display:none!important}
+ .sanctuary-main{width:calc(100% - 34px)!important;padding:88px 0 35px!important}
+ .sanctuary-hero{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;min-height:0!important}
+ .hero-copy{max-width:none!important}
+ .hero-copy h1{font-size:clamp(47px,12vw,62px)!important;margin:17px 0 13px!important}
+ .hero-intro{font-size:12px!important}
+ .hero-proof{gap:9px!important;margin-top:20px!important}
+ .hero-proof>div strong{font-size:23px!important}
+ .hero-architecture{height:300px!important;margin-top:3px!important}
+ .hero-shelf-frame{top:57px!important;height:190px!important}
+ .currently-reading-card{top:0!important;right:0!important;width:min(215px,57%)!important;padding:10px!important}
+ .shelf-caption{bottom:7px!important}
+ .content-section{margin:28px 0 38px!important}
+ .section-heading h2{font-size:29px!important}
+ .oak-books-row{display:flex!important;overflow-x:auto!important;gap:16px!important;padding:0 3px 14px!important;scroll-snap-type:x mandatory}
+ .book-ledger-card{flex:0 0 120px!important;scroll-snap-align:start!important}
+ .book-card-action{height:157px!important}
+ .editorial-book{width:105px!important;height:150px!important}
+ .oak-ledge{top:143px!important;left:0!important;right:0!important}
+ .sanctuary-footer{width:calc(100% - 34px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .private-shelf-art .private-shelf-book,.editorial-book{transition:none!important}
+}
