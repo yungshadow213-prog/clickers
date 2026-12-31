@@ -73,9 +73,11 @@ body.sanctuary-page :focus-visible{outline:2px solid var(--terra);outline-offset
 .hero-shelf-frame{position:absolute;left:0;right:0;top:34px;height:230px}
 .private-shelf-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .private-shelf-art svg{display:block;width:100%;height:100%;overflow:visible}
-.private-shelf-art .private-shelf-book{cursor:pointer;transform-box:fill-box;transform-origin:50% 100%;transition:transform .34s var(--ease),filter .34s}
-.private-shelf-art .private-shelf-book:hover,.private-shelf-art .private-shelf-book:focus{transform:translateY(-10px) rotate(-2deg);filter:drop-shadow(7px 12px 7px rgba(66,47,30,.23))}
+.private-shelf-art .private-shelf-book{cursor:pointer;transform-box:fill-box;transform-origin:50% 100%;transform-style:preserve-3d;transition:transform .42s var(--ease),filter .42s;will-change:transform}
+.private-shelf-art .private-shelf-book:hover,.private-shelf-art .private-shelf-book:focus-visible{transform:perspective(900px) translate3d(0,-13px,18px) rotateX(2deg) rotateY(-7deg) scale(1.035);filter:drop-shadow(9px 15px 8px rgba(66,47,30,.25)) drop-shadow(0 0 5px rgba(194,143,82,.18))}
 .private-shelf-art .private-shelf-book:focus{outline:none}
+.private-shelf-art .private-shelf-book:focus-visible{filter:drop-shadow(0 0 0.8px #8C4A32) drop-shadow(8px 13px 7px rgba(66,47,30,.2))}
+.private-shelf-art .private-shelf-book:active{transform:perspective(900px) translate3d(0,-5px,8px) rotateY(-3deg) scale(1.01)}
 .private-shelf-art .book-spine-title{pointer-events:none;paint-order:stroke;stroke:rgba(65,43,26,.12);stroke-width:.3px}
 .shelf-caption{position:absolute;z-index:4;left:5%;right:5%;bottom:0;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;color:#41352C}
 .shelf-caption strong{font:700 7px/1.4 var(--sans);letter-spacing:.13em}
@@ -249,3 +251,14 @@ body.sanctuary-page :focus-visible{outline:2px solid var(--terra);outline-offset
 .profile-avatar{overflow:hidden;padding:0}
 .profile-avatar svg{display:block;width:100%;height:100%}
 @media(min-width:1121px){.sanctuary-hero{min-height:337px}}
+
+/* Personal shelf interaction: the hero shelf is a working reading shortcut, not a static illustration. */
+.private-shelf-art{perspective:1100px;transform-style:preserve-3d}
+.private-shelf-art svg{overflow:visible}
+.private-shelf-art .private-shelf-book{transform-origin:50% 100%}
+.currently-reading-card{cursor:default}
+.current-card-foot button{cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.current-card-foot button:hover{transform:translateY(-1px);background:#8C4A32;color:#FAF7F2}
+.current-card-foot button:focus-visible,.pin-book:focus-visible,.library-card-actions button:focus-visible,.genre-room-card:focus-visible{outline:2px solid #8C4A32;outline-offset:3px}
+.private-shelf-book text{user-select:none}
+@media(hover:none){.private-shelf-art .private-shelf-book:active{transform:translateY(-8px) rotate(-2deg)}}
