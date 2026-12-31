@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./world.css?v=20261218">
+<link rel="stylesheet" href="./library-home.css?v=20261231">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -29,6 +30,7 @@
     <span class="cw-brand-name">clickers<small>stories in orbit</small></span>
   </a>
   <nav class="cw-nav" id="navlinks" aria-label="Main navigation">
+    <a href="#cw-reading-room">Reading room</a>
     <a href="#cw-discover">Discover</a>
     <a href="#cw-world-studies">Worlds</a>
     <a href="#cw-extensions">Extensions <i>concept</i></a>
@@ -85,6 +87,48 @@
       </div>
     </div>
     <div class="cw-cursor" id="cw-cursor" aria-hidden="true"><span>OPEN</span></div>
+  </section>
+
+  <section class="cw-reading-room" id="cw-reading-room">
+    <div class="cw-reading-room-inner">
+      <div class="cw-room-heading">
+        <div>
+          <p class="cw-room-kicker"><span></span> THE READING ROOM / YOUR CORNER OF CLICKERS</p>
+          <h2>A place to return<br><em>to the page.</em></h2>
+          <p class="cw-room-intro">The worlds are wide. Your reading space should feel like somewhere you know.</p>
+        </div>
+        <a class="cw-room-all-link" href="./store.html">EXPLORE THE BOOKSHOP <span>↗</span></a>
+      </div>
+
+      <div class="cw-room-layout">
+        <article class="cw-reading-desk">
+          <div class="cw-desk-topline"><span>YOUR READING DESK</span><span>01 / PICK UP WHERE YOU LEFT OFF</span></div>
+          <div class="cw-continue-slot" id="cw-continue-slot">
+            <div class="cw-desk-empty-book" aria-hidden="true"><span>c.</span></div>
+            <div class="cw-continue-copy"><small>THE NEXT CHAPTER IS WAITING</small><h3>Your story will be right here.</h3><p>Open a book and Clickers will keep your place on this device.</p><a href="./store.html">FIND YOUR FIRST STORY <b>↗</b></a></div>
+          </div>
+          <div class="cw-desk-footer"><span><i></i> READING PROGRESS SAVES ON THIS DEVICE</span><a href="./saved.html">OPEN READING LIST ↗</a></div>
+        </article>
+
+        <aside class="cw-reader-snapshot">
+          <div class="cw-snapshot-label">A FEW THINGS YOU'VE KEPT</div>
+          <div class="cw-snapshot-number" id="cw-saved-total">00</div>
+          <h3>Stories worth<br>coming back to.</h3>
+          <p>Your saved books and recent chapters live together in your personal library.</p>
+          <a href="./saved.html">VISIT MY LIBRARY <span>↗</span></a>
+          <div class="cw-snapshot-mark" aria-hidden="true">✳</div>
+        </aside>
+      </div>
+
+      <div class="cw-shelf-heading"><div><span>02 / THE OPEN SHELF</span><h3>Fresh from the archive</h3></div><a href="./store.html">ALL BOOKS ↗</a></div>
+      <div class="cw-wood-shelf" aria-label="Recently published Clickers books">
+        <div class="cw-shelf-books" id="cw-shelf-books">
+          <div class="cw-shelf-empty"><span class="cw-shelf-empty-mark">✳</span><div><b>The shelves are being prepared.</b><small>Published books will appear here automatically.</small></div></div>
+        </div>
+        <div class="cw-shelf-plank" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+      <div class="cw-room-bottomline"><span>TAKE YOUR TIME. THE GOOD STORIES NEVER RUSH.</span><span>CLICKERS READING ROOM / EST. IN STORIES</span></div>
+    </div>
   </section>
 
   <section class="cw-intro" id="cw-discover">
@@ -185,6 +229,7 @@
 <script src="./author-config.js"></script>
 <script src="./books.js"></script>
 <script src="./storefront.js"></script>
-<script type="module" src="./world.js?v=20261218"></script>
+<script src="./library-home.js?v=20261231"></script>
+<script type="module" src="./world.js?v=20261231"></script>
 </body>
 </html>
