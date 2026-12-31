@@ -157,7 +157,12 @@ function matchesGenre(book,genre){
  if(genre==="Sci-Fi")return /sci.?fi|science fiction|speculative|space/.test(text);
  return true;
 }
+function updateGenreCounts(){
+ const map={"classics":"Classics","fiction":"Modern Fiction","philosophy":"Philosophy","mystery":"Mystery","poetry":"Poetry","scifi":"Sci-Fi"};
+ Object.entries(map).forEach(([key,genre])=>{const node=$("room-count-"+key);if(node){const count=allBooks().filter(b=>matchesGenre(b,genre)).length;node.textContent=count+" "+(count===1?"title":"titles")}})
+}
 function setGenre(genre){
+ updateGenreCounts();
  selectedGenre=genre;
  document.querySelectorAll("[data-genre]").forEach(b=>{const on=b.dataset.genre===genre;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on))});
  document.querySelectorAll("[data-genre-room]").forEach(b=>b.classList.toggle("active",b.dataset.genreRoom===genre));
