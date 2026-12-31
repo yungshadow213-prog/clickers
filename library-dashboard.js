@@ -214,7 +214,7 @@ function togglePin(id){
 function toggleSaved(id){
  if(window.CLICKERS_STORE&&findBook(id)?.source==="published"){window.CLICKERS_STORE.save(id);return}
  const ids=savedIds().map(String),key=String(id),has=ids.includes(key);
- writeJSON(SAVED_KEY,has?ids.filter(x=>x!==key):[key,...ids]);renderProof();toast(has?"Removed from your reading list.":"Saved to your reading list.")
+ writeJSON(SAVED_KEY,has?ids.filter(x=>x!==key):[key,...ids]);renderLists();renderProof();toast(has?"Removed from your reading list.":"Saved to your reading list.")
 }
 function bookToReader(book){
  if(!book)return;
@@ -419,8 +419,8 @@ function init(){
  window.addEventListener("clickers:chapter-rendered",e=>{if(readerSource==="published"){onReaderChapterRendered(e.detail?.book,e.detail?.chapterIndex);openReadingControls()}});
  window.addEventListener("clickers:progress-updated",()=>{renderPrivateShelf();renderContinue();renderLibrary();renderProof()});
  window.addEventListener("clickers:reader-closed",resetReader);
- window.addEventListener("clickers:saved-updated",()=>{renderPrivateShelf();renderContinue();renderLibrary();renderProof()});
- window.addEventListener("storage",e=>{if([PROGRESS_KEY,SAVED_KEY,PINS_KEY,HIGHLIGHTS_KEY,NOTES_KEY,DAYS_KEY].includes(e.key)){renderPrivateShelf();renderContinue();renderLibrary();renderProof();updateStreakModal()}});
+ window.addEventListener("clickers:saved-updated",()=>{renderPrivateShelf();renderContinue();renderLibrary();renderLists();renderProof()});
+ window.addEventListener("storage",e=>{if([PROGRESS_KEY,SAVED_KEY,PINS_KEY,HIGHLIGHTS_KEY,NOTES_KEY,DAYS_KEY].includes(e.key)){renderPrivateShelf();renderContinue();renderLibrary();renderLists();renderProof();updateStreakModal()}});
  if(readJSON("clickers-reduced-motion",false)){$("reduced-motion").checked=true;document.body.classList.add("reduce-motion")}
  window.ClickersSanctuary={
   getBooks:()=>allBooks().slice(),
