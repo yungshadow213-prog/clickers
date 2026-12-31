@@ -162,7 +162,7 @@ async function loadCatalogue() {
   state.books = books;
   window.__CLICKERS_WORLD__?.setCatalogue?.(books);
   renderCatalogue(books);
-  if (window.dispatchEvent) window.dispatchEvent(new CustomEvent("clickers:catalogue-ready", { detail: { count: books.length } }));
+  if (window.dispatchEvent) window.dispatchEvent(new CustomEvent("clickers:catalogue-ready", { detail: { count: books.length, books } }));
 }
 
 $("cw-search")?.addEventListener("input", (event) => renderCatalogue(state.books, event.target.value));
