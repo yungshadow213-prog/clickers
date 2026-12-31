@@ -27,6 +27,8 @@ const HIGHLIGHTS_KEY="clickers-highlights-v1",NOTES_KEY="clickers-reader-notes-v
 const DAILY_KEY="clickers-reading-minutes-by-day-v1",GOAL_KEY="clickers-daily-reading-goal-v1",ANNUAL_KEY="clickers-annual-book-goal-v1",COMPLETED_KEY="clickers-books-completed-v1";
 let activeBook=null,activeChapter=0,readerSource="custom",activeSelection=null,controlsTimer=0,sessionTimer=0;
 let selectedGenre="Classics",libraryStatus="All Books",libraryView="grid",listTab="Private Shelf",searchQuery="",hoveredBook=null,readingStartedAt=0;
+let readerFontSize=Math.max(16,Math.min(30,Number(readJSON("clickers-reader-font-size-v1",20))||20));
+let readerTheme=["paper","warm","ink"].includes(readJSON("clickers-reader-theme-v1","warm"))?readJSON("clickers-reader-theme-v1","warm"):"warm";
 const themePalettes=[
  ["#78866F","#3B5748"],["#A27E69","#50423B"],["#687E84","#354B53"],["#94745E","#523A34"],["#8C8A71","#4F5141"],["#7C6F86","#40384E"]
 ];
@@ -245,9 +247,26 @@ function bookToReader(book){
  activeBook=book;readerSource="custom";activeChapter=Math.max(0,Math.min(Number(bookProgress(book).chapterIndex)||0,(book.chapters||[]).length-1));
  openCustomReader(); 
 }
+function applyReaderTheme(theme=readerTheme){
+ if(!["paper","warm","ink"].includes(theme))theme="warm";
+ readerTheme=theme;const panel=document.querySelector(".reader-panel");
+ panel.classList.remove("reader-theme-paper","reader-theme-warm","reader-theme-ink");panel.classList.add("reader-theme-"+theme);
+ document.querySelectorAll("[data-reader-theme]").forEach(button=>{const active=button.dataset.readerTheme===theme;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active))});
+ writeJSON("clickers-reader-theme-v1",theme);
+}
+function changeReaderFontSize(delta=0){
+ readerFontSize=Math.max(16,Math.min(30,readerFontSize+delta));
+ const panel=document.querySelector(".reader-panel");panel.style.setProperty("--reader-font-size",readerFontSize+"px");
+ writeJSON("clickers-reader-font-size-v1",readerFontSize);
+}
+function navigateChapter(direction){
+ const next=activeChapter+direction;
+ if(readerSource==="published")window.CLICKERS_STORE?.setChapter?.(next);else setChapter(next);
+}
 function openCustomReader(){
  const reader=$("reader");reader.classList.add("open");reader.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
  const panel=document.querySelector(".reader-panel");panel.classList.remove("controls-hidden");
+ applyReaderTheme(readerTheme);changeReaderFontSize(0);
  renderCustomChapter();fillChapterSelect();updateBookmarkButton();saveCustomProgress({});showReaderControls();startReadingSession();
 }
 function renderCustomChapter(){
@@ -406,6 +425,7 @@ function initSectionNavigation(){
 }
 function init(){
  $("sanctuary-year").textContent=new Date().getFullYear();
+ applyReaderTheme(readerTheme);changeReaderFontSize(0);
  if(window.CLICKERS_STORE?.getBooks)publishedBooks=window.CLICKERS_STORE.getBooks().map(b=>({...b,source:"published",colors:b.colors||["#8D7B67","#51483D"]}));
  renderPrivateShelf();renderContinue();renderLibrary();setGenre("Classics");renderLists();renderProof();updateStreakModal();initSectionNavigation();
  const initial=hoveredBook||currentBook();updateCurrentCard(initial);
@@ -435,12 +455,15 @@ function init(){
  document.querySelectorAll("[data-list-tab]").forEach(btn=>btn.addEventListener("click",()=>{listTab=btn.dataset.listTab;document.querySelectorAll("[data-list-tab]").forEach(x=>x.classList.toggle("active",x===btn));renderLists()}));
  $("reader-chapter-select").addEventListener("change",e=>{const ix=Number(e.target.value);if(readerSource==="published")window.CLICKERS_STORE?.setChapter?.(ix);else setChapter(ix)});
  $("reader-progress-slider").addEventListener("input",e=>progressForReader(e.target.value));
- $("prevChapter").addEventListener("click",()=>{if(readerSource==="custom")setChapter(activeChapter-1)});
- $("nextChapter").addEventListener("click",()=>{if(readerSource==="custom")setChapter(activeChapter+1)});
+ $("prevChapter").addEventListener("click",()=>navigateChapter(-1));
+ $("nextChapter").addEventListener("click",()=>navigateChapter(1));
+ $("fontDown").addEventListener("click",()=>changeReaderFontSize(-1));
+ $("fontUp").addEventListener("click",()=>changeReaderFontSize(1));
+ document.querySelectorAll("[data-reader-theme]").forEach(button=>button.addEventListener("click",()=>applyReaderTheme(button.dataset.readerTheme)));
  $("reader-highlight").addEventListener("click",saveHighlight);$("reader-note").addEventListener("click",openNote);
  $("reader-note-cancel").addEventListener("click",()=>{$("reader-note-popover").hidden=true;openReadingControls()});
  $("reader-note-save").addEventListener("click",saveNote);
- $("readerSave").addEventListener("click",()=>{if(readerSource==="custom")toggleReaderBookmark()});
+ $("readerSave").addEventListener("click",toggleReaderBookmark);
  $("reader").addEventListener("mousemove",openReadingControls);$("reader").addEventListener("touchstart",openReadingControls,{passive:true});
  $("reader-scroll").addEventListener("scroll",()=>{if(!activeBook)return;const el=$("reader-scroll"),pct=Math.round(el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight)*100);if(readerSource==="custom"){const p=bookProgress(activeBook);if(Math.abs(Number(p.chapterProgress?.[activeChapter]??0)-pct)>8)saveCustomProgress({percent:pct})}else if(Math.abs(Number(bookProgress(activeBook).chapterProgress?.[activeChapter]??0)-pct)>8)window.CLICKERS_STORE?.setProgress?.(pct)});
  $("reader").addEventListener("click",e=>{if(e.target=== $("reader"))$("closeReader").click()});
