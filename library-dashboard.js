@@ -69,6 +69,10 @@ function pins(){
  return ids.map(String).filter((id,i,a)=>a.indexOf(id)===i&&!!findBook(id));
 }
 function bookProgress(book){return progressMap()[String(book.id)]||{}}
+function ratingText(book){
+ const raw=Number(book.rating||book.average_rating||0);
+ return raw>0?"★ "+raw.toFixed(1):"NOT RATED";
+}
 function percentRead(book){
  const p=bookProgress(book),chapters=Math.max(1,(book.chapters||[]).length);
  if(p.chapterProgress&&p.chapterProgress[p.chapterIndex]!=null)return Math.max(0,Math.min(100,Number(p.chapterProgress[p.chapterIndex])||0));
