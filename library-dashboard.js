@@ -65,7 +65,7 @@ function coverHtml(book,extra=""){
 }
 function pins(){
  let ids=readJSON(PINS_KEY,null);
- if(!Array.isArray(ids)){ids=["classic-dorian","classic-gatsby","classic-jane-eyre","classic-lighthouse","classic-room-own"];writeJSON(PINS_KEY,ids)}
+ if(!Array.isArray(ids)){ids=["classic-dorian","classic-pride","classic-frankenstein","classic-alice","classic-dracula"];writeJSON(PINS_KEY,ids)}
  return ids.map(String).filter((id,i,a)=>a.indexOf(id)===i&&!!findBook(id));
 }
 function bookProgress(book){return progressMap()[String(book.id)]||{}}
