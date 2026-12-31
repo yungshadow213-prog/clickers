@@ -53,8 +53,14 @@ function coverSvg(book){
  const motif=motifs[Math.abs(id.split("").reduce((a,ch)=>a+ch.charCodeAt(0),0))%motifs.length];
  return '<svg viewBox="0 0 320 440" role="img" aria-label="Illustrated cover for '+escapeSvg(book.title)+' by '+escapeSvg(book.author)+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+escapeSvg(c[0])+'"/><stop offset="1" stop-color="'+escapeSvg(c[1])+'"/></linearGradient><filter id="grain'+id+'"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .12 0"/></filter></defs><rect width="320" height="440" fill="url(#g'+id+')"/><rect x="12" y="12" width="296" height="416" fill="none" stroke="#E1D0AC" stroke-opacity=".75" stroke-width="2"/><rect x="20" y="20" width="280" height="400" fill="none" stroke="#E1D0AC" stroke-opacity=".26"/><rect width="320" height="440" filter="url(#grain'+id+')" opacity=".3"/><g opacity=".9">'+motif+'</g><path d="M64 86H256 M64 344H256" stroke="#E2D2B2" stroke-opacity=".75"/><text x="160" y="62" text-anchor="middle" fill="#F4E9D4" font-family="Georgia,serif" font-size="13" letter-spacing="3">'+escapeSvg(book.coverLabel||"CLICKERS EDITION")+'</text><text x="160" y="265" text-anchor="middle" fill="#F9EEDB" font-family="Georgia,serif" font-size="'+fontSize+'" font-weight="600">'+titleLines+'</text><text x="160" y="378" text-anchor="middle" fill="#E9D9B9" font-family="Georgia,serif" font-style="italic" font-size="17">'+escapeSvg(book.author||"")+'</text><text x="160" y="402" text-anchor="middle" fill="#D8C39D" font-family="Arial,sans-serif" font-size="8" letter-spacing="3">A CLICKERS READING EDITION</text></svg>';
 }
+function safeCover(value){
+ const raw=String(value||"").trim();if(!raw||/^(?:data:|javascript:|\/\/)/i.test(raw))return "";
+ if(/^https:\/\//i.test(raw))return raw;
+ if(/^\//.test(raw)||/^\.\//.test(raw))return raw;
+ return "./"+raw.replace(/^\.?\//,"");
+}
 function coverHtml(book,extra=""){
- const url=book.cover||book.cover_path||"";
+ const url=safeCover(book.cover||book.cover_path||"");
  return url?'<img class="'+extra+'" src="'+esc(url)+'" alt="Cover of '+esc(book.title)+'" loading="lazy">':coverSvg(book);
 }
 function pins(){
@@ -214,7 +220,7 @@ function togglePin(id){
 function toggleSaved(id){
  if(window.CLICKERS_STORE&&findBook(id)?.source==="published"){window.CLICKERS_STORE.save(id);return}
  const ids=savedIds().map(String),key=String(id),has=ids.includes(key);
- writeJSON(SAVED_KEY,has?ids.filter(x=>x!==key):[key,...ids]);renderLists();renderProof();toast(has?"Removed from your reading list.":"Saved to your reading list.")
+ writeJSON(SAVED_KEY,has?ids.filter(x=>x!==key):[key,...ids]);renderLibrary();renderLists();renderProof();toast(has?"Removed from your reading list.":"Saved to your reading list.")
 }
 function bookToReader(book){
  if(!book)return;
