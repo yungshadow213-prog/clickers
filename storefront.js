@@ -17,7 +17,7 @@ function toast(message){const node=$("toast");if(!node)return;node.textContent=m
 function money(b){return Number(b.price_minor||0)>0?"₦"+(Number(b.price_minor)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2}):"Free preview";}
 function isSaved(id){return savedIds().includes(String(id));}
 function updateSavedCount(){const node=$("savedCount");if(node)node.textContent=String(savedIds().length);}
-function toggleSaved(id){const key=String(id),ids=savedIds(),has=ids.includes(key),next=has?ids.filter(x=>x!==key):[key,...ids];writeStore(SAVE_KEY,next);updateSavedCount();renderHome();renderStore();renderSaved();renderBook();toast(has?"Removed from your reading list.":"Saved to your reading list.");}
+function toggleSaved(id){const key=String(id),ids=savedIds(),has=ids.includes(key),next=has?ids.filter(x=>x!==key):[key,...ids];writeStore(SAVE_KEY,next);updateSavedCount();renderHome();renderStore();renderSaved();renderBook();toast(has?"Removed from your reading list.":"Saved to your reading list.");window.dispatchEvent(new CustomEvent("clickers:saved-updated",{detail:{id:key,saved:!has}}));}
 function saveButton(b){const saved=isSaved(b.id);return '<button class="save-book '+(saved?"saved":"")+'" type="button" data-save-book="'+esc(b.id)+'" aria-label="'+(saved?"Remove from reading list":"Save to reading list")+'" aria-pressed="'+saved+'">'+(saved?"♥":"♡")+'</button>';}
 function emptyState(title,copy,action){return '<div class="empty-state"><div class="empty-mark">✳</div><h3>'+esc(title)+'</h3><p>'+esc(copy)+'</p>'+(action||"")+'</div>';}
 function card(b){
