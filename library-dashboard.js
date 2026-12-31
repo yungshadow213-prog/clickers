@@ -403,4 +403,3 @@ function init(){
 }
 init();
 })();
-}
