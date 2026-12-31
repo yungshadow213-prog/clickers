@@ -55,13 +55,15 @@ if(canvas){
   const brace=new THREE.Mesh(new THREE.BoxGeometry(.07,.27,.07),brassMat);brace.position.set(x+Math.sign(x)*.14,-1.1,.17);brace.rotation.z=Math.sign(x)*-.45;scene.add(brace);
  };
  const clearBooks=()=>{
-  bookGroups.forEach(group=>{scene.remove(group);group.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})});
+  bookGroups.forEach(group=>{scene.remove(group);group.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>{if(m!==pageMat&&m!==brassMat){if(m.map)m.map.dispose();m.dispose()}})}})});
   bookGroups=[];bookMeshes=[];
  };
  const buildBook=(book,index,count)=>{
   const width=.43+((index%3)*.035),height=1.26+((index*31)%4)*.07,depth=.23;
   const coverTexture=makeCover(book,index),spineTexture=makeSpine(book,index);
   const frontMat=new THREE.MeshStandardMaterial({map:coverTexture,roughness:.88,metalness:0});
+  const coverUrl=book.cover||book.cover_path;
+  if(coverUrl){try{const loader=new THREE.TextureLoader();loader.setCrossOrigin("anonymous");loader.load(new URL(coverUrl,window.location.href).href,loaded=>{loaded.colorSpace=THREE.SRGBColorSpace;loaded.anisotropy=8;frontMat.map=loaded;frontMat.needsUpdate=true},undefined,()=>{})}catch{}}
   const spineMat=new THREE.MeshStandardMaterial({map:spineTexture,roughness:.78,metalness:.12});
   const mats=[pageMat,spineMat,pageMat,pageMat,frontMat,new THREE.MeshStandardMaterial({color:0xD5C4A8,roughness:.94})];
   const bookMesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),mats);bookMesh.castShadow=true;bookMesh.receiveShadow=true;bookMesh.userData.bookId=book.id;
