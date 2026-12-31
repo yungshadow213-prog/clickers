@@ -58,11 +58,11 @@ if(canvas){
   const material=(color,roughness=.7,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   try{
     renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     scene=new THREE.Scene();scene.fog=new THREE.Fog(0x1a1e2b,8,17);
     camera=new THREE.PerspectiveCamera(34,1,.1,80);camera.position.copy(targetCamera);camera.lookAt(cameraLook);
     const ambient=new THREE.AmbientLight(0x8f9bb0,1.42);scene.add(ambient);
-    const spot=new THREE.SpotLight(0xffd28a,85,20,Math.PI/3,.66,1.1);spot.position.set(-.2,5.8,4.1);spot.target.position.set(0,-.6,0);scene.add(spot,spot.target);
+    const spot=new THREE.SpotLight(0xffd28a,85,20,Math.PI/3,.66,1.1);spot.position.set(-.2,5.8,4.1);spot.target.position.set(0,-.6,0);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);scene.add(spot,spot.target);
     const fill=new THREE.PointLight(0x896449,16,11);fill.position.set(3,1.8,4);scene.add(fill);
     const cool=new THREE.PointLight(0x687ba8,7,12);cool.position.set(-4,1.4,-1);scene.add(cool);
     const wall=new THREE.Mesh(new THREE.PlaneGeometry(10,5),new THREE.MeshStandardMaterial({color:0x182033,roughness:.96,metalness:.02}));wall.position.set(0,.6,-1.2);scene.add(wall);
