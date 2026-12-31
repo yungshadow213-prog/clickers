@@ -1,0 +1,84 @@
+/* Clickers — direct visual reconstruction of the supplied sunlit ivory reference.
+   Loaded after sanctuary.css so this layer owns the actual first-fold appearance. */
+:root{
+ --paper:#F8F6F0;--paper-light:#FFFDF8;--ink:#211B17;--taupe:#766D65;
+ --muted:#A0978E;--terra:#8C4A32;--terra-deep:#773D2B;
+ --oak:#D5B895;--oak-mid:#C8AA82;--oak-dark:#A9845D;
+ --line:rgba(33,27,23,.09);
+}
+html,body{background:#F8F6F0!important}
+body.sanctuary-page{background:#F8F6F0!important;color:#211B17}
+.sanctuary-wall{
+ z-index:0!important;
+ background:
+  radial-gradient(ellipse at 31% 8%,rgba(255,255,255,.98) 0 17%,transparent 47%),
+  radial-gradient(ellipse at 82% 38%,rgba(255,255,255,.55),transparent 36%),
+  linear-gradient(112deg,#F9F7F1 0%,#F6F3EB 54%,#F2EEE5 100%)!important;
+}
+.window-light{
+ inset:-8%!important;opacity:.92!important;filter:blur(5px)!important;transform:rotate(-7deg)!important;
+ background:
+  linear-gradient(112deg,transparent 0 10%,rgba(255,255,255,.8) 15%,rgba(255,255,255,.48) 22%,transparent 30% 100%),
+  linear-gradient(112deg,transparent 0 35%,rgba(255,255,255,.73) 41%,rgba(255,255,255,.24) 49%,transparent 58% 100%),
+  linear-gradient(112deg,transparent 0 65%,rgba(255,255,255,.52) 71%,rgba(255,255,255,.12) 77%,transparent 84% 100%),
+  linear-gradient(22deg,transparent 0 42%,rgba(112,94,71,.055) 49%,transparent 61% 100%)!important;
+}
+.wall-grain{opacity:.075!important}
+.sanctuary-header{
+ z-index:90!important;background:rgba(255,254,250,.87)!important;
+ border-color:rgba(62,49,36,.1)!important;
+ box-shadow:0 7px 24px rgba(71,55,38,.065),inset 0 1px rgba(255,255,255,.98)!important;
+}
+.sanctuary-rail{z-index:80!important;background:rgba(255,254,250,.88)!important}
+.sanctuary-main{z-index:1!important}
+.sanctuary-footer{position:relative;z-index:1}
+.sanctuary-hero{min-height:337px!important;grid-template-columns:420px minmax(0,1fr)!important}
+.sanctuary-hero:before{
+ inset:-25px -110px -4px -90px!important;
+ background:radial-gradient(ellipse at 67% 48%,rgba(255,255,255,.72),transparent 61%)!important;
+}
+.hero-copy h1{font-size:55px!important;line-height:.9!important;letter-spacing:-.045em!important;color:#211B17!important}
+.hero-copy h1 em{color:#49342B!important;font-style:italic!important}
+.hero-intro{color:#4F4842!important;font-size:10.5px!important;line-height:1.7!important}
+.button-primary{background:#8C4A32!important;border-color:#8C4A32!important}
+.button-outline{background:rgba(255,253,248,.64)!important;border-color:rgba(52,42,32,.24)!important}
+.hero-proof{border-top-color:rgba(42,32,24,.11)!important}
+.hero-architecture:before{
+ background:radial-gradient(ellipse at 51% 68%,rgba(174,139,99,.2),transparent 66%)!important;
+}
+.sunbeam{filter:blur(9px)!important;background:rgba(255,255,255,.82)!important}
+.hero-shelf-frame{top:39px!important;height:230px!important}
+.currently-reading-card{
+ top:19px!important;right:1px!important;width:180px!important;
+ background:rgba(255,253,248,.88)!important;
+ border-color:rgba(53,43,33,.12)!important;
+ box-shadow:0 13px 30px rgba(73,56,38,.12),inset 0 1px rgba(255,255,255,.98)!important;
+}
+.shelf-caption{bottom:8px!important}
+.continue-section{margin-top:22px!important}
+.section-heading h2{color:#211B17!important}
+.oak-books-row{gap:17px!important}
+.book-card-action{height:133px!important}
+.editorial-book{width:92px!important;height:132px!important}
+.oak-ledge{
+ top:128px!important;height:17px!important;
+ background:linear-gradient(180deg,#E8D9C2 0%,#D9BE9B 18%,#C7A77F 40%,#DCC5A5 55%,#C5A17A 86%,#AD865E 100%)!important;
+ box-shadow:0 11px 19px rgba(94,67,43,.17),0 3px 5px rgba(81,59,39,.1),inset 0 1px rgba(255,255,255,.88)!important;
+}
+.oak-ledge:before{
+ background:repeating-linear-gradient(2deg,transparent 0 3px,rgba(121,86,53,.09) 4px,transparent 5px 9px)!important;
+}
+.ledger-progress span,.library-card-progress span{background:#8C4A32!important}
+.proof-pill,.streak-pill{background:rgba(255,253,248,.72)!important}
+.genre-room-card,.library-book-card,.streak-panel,.preferences-panel{
+ background:rgba(255,253,248,.78)!important;border-color:rgba(33,27,23,.08)!important;
+}
+@media(min-width:1121px){
+ .sanctuary-main{width:940px!important;margin-left:auto!important;margin-right:auto!important}
+}
+@media(max-width:1120px){
+ .sanctuary-wall{position:fixed!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .window-light{filter:none!important}
+}
