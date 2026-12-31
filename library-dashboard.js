@@ -227,7 +227,7 @@ function saveCustomProgress(extra={}){
  if(!activeBook)return;
  const map=progressMap(),key=String(activeBook.id),old=map[key]||{},chapterProgress={...(old.chapterProgress||{})};
  if(extra.percent!==undefined)chapterProgress[activeChapter]=Number(extra.percent)||0;
- map[key]={...old,...extra,chapterIndex:activeChapter,chapterProgress,chapterTitle:activeBook.chapters?.[activeChapter]?.title||("Chapter "+(activeChapter+1)),lastRead:Date.now()};
+ map[key]={...old,...extra,...(Number(extra.percent)>=100?{finished:true,finishedAt:old.finishedAt||Date.now()}:{}),chapterIndex:activeChapter,chapterProgress,chapterTitle:activeBook.chapters?.[activeChapter]?.title||("Chapter "+(activeChapter+1)),lastRead:Date.now()};
  writeJSON(PROGRESS_KEY,map);renderPrivateShelf();renderContinue();renderLibrary();renderProof();
 }
 function setChapter(index){
@@ -270,7 +270,8 @@ function streakMetrics(){
  return {current,longest,dates};
 }
 function completedCount(){
- return allBooks().filter(b=>isFinished(b)).length
+ const year=new Date().getFullYear();
+ return allBooks().filter(b=>{const p=bookProgress(b),stamp=Number(p.finishedAt||p.lastRead)||0;return isFinished(b)&&stamp&&new Date(stamp).getFullYear()===year}).length
 }
 function updateStreakModal(){
  const metrics=streakMetrics(),today=new Date().toISOString().slice(0,10),mins=Number(readJSON(DAILY_KEY,{})[today])||0,goal=Number(readJSON(GOAL_KEY,30))||30,annual=Number(readJSON(ANNUAL_KEY,24))||24;
