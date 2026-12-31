@@ -311,3 +311,6 @@ body[data-wing="mystery"] .sunbeam-one{background:rgba(227,239,238,.64)}
 body[data-wing="poetry"] .sunbeam-one{background:rgba(255,238,232,.66)}
 body[data-wing="sci-fi"] .sunbeam-one{background:rgba(233,239,250,.66)}
 body[data-wing="modern-fiction"] .sunbeam-one{background:rgba(255,244,232,.66)}
+
+.brand-icon svg{display:block;width:27px;height:27px}
+.plain-icon svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
