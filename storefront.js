@@ -103,7 +103,7 @@ async function loadPublishedAuthorBooks(){
 function rememberProgress(){
  if(!activeBook)return;
  const progress=progressMap();
- progress[String(activeBook.id)]={chapterIndex,chapterTitle:(activeBook.chapters[chapterIndex]&&activeBook.chapters[chapterIndex].title)||("Chapter "+(chapterIndex+1)),lastRead:Date.now()};
+ progress[String(activeBook.id)]={...(progress[String(activeBook.id)]||{}),chapterIndex,chapterTitle:(activeBook.chapters[chapterIndex]&&activeBook.chapters[chapterIndex].title)||("Chapter "+(chapterIndex+1)),lastRead:Date.now()};
  writeStore(PROGRESS_KEY,progress);
 }
 function openReader(id){
@@ -127,6 +127,7 @@ function renderChapter(){
  $("prevChapter").disabled=chapterIndex===0;$("nextChapter").disabled=!activeBook.chapters.length||chapterIndex>=activeBook.chapters.length-1;
  if($("readerProgress"))$("readerProgress").textContent=activeBook.chapters.length?"Chapter "+(chapterIndex+1)+" / "+activeBook.chapters.length:"Preview";
  rememberProgress();
+ window.dispatchEvent(new CustomEvent("clickers:chapter-rendered",{detail:{book:activeBook,chapterIndex}}));
 }
 function updateReaderTheme(theme){
  const panel=document.querySelector(".reader-panel");if(!panel)return;
@@ -183,7 +184,7 @@ if($("fontUp"))$("fontUp").addEventListener("click",()=>updateReaderSize(1));
 if($("fontDown"))$("fontDown").addEventListener("click",()=>updateReaderSize(-1));
 if($("readerSave"))$("readerSave").addEventListener("click",()=>{if(activeBook){toggleSaved(activeBook.id);$("readerSave").textContent=isSaved(activeBook.id)?"♥ Saved to list":"♡ Save book";}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("reader")&&$("reader").classList.contains("open"))closeReader();});
-const prefs=readStore(PREF_KEY,{});readerFontSize=Number(prefs.fontSize)||19;updateReaderTheme(prefs.theme||"paper");if($("readerContent"))$("readerContent").style.fontSize=readerFontSize+"px";
+const prefs=readStore(PREF_KEY,{});readerFontSize=Number(prefs.fontSize)||19;updateReaderTheme(prefs.theme||"warm");if($("readerContent"))$("readerContent").style.fontSize=readerFontSize+"px";
 if($("year"))$("year").textContent=new Date().getFullYear();
 renderHome();renderStore();renderBook();renderSaved();publishCatalogueReady();
 loadPublishedAuthorBooks().then(()=>{const id=new URLSearchParams(location.search).get("book");if(id&&$("reader"))openReader(id);});
