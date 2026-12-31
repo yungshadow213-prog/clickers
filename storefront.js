@@ -80,6 +80,14 @@ function publishCatalogueReady(){
   setChapter:index=>{if(activeBook&&Number.isInteger(Number(index))&&Number(index)>=0&&Number(index)<activeBook.chapters.length){chapterIndex=Number(index);renderChapter();}},
   getActiveBook:()=>activeBook,
   getActiveChapter:()=>chapterIndex,
+  setProgress:percent=>{
+   if(!activeBook)return;
+   const pct=Math.max(0,Math.min(100,Number(percent)||0)),map=progressMap(),key=String(activeBook.id),old=map[key]||{};
+   const chapterProgress={...(old.chapterProgress||{}),[chapterIndex]:pct};
+   map[key]={...old,percent:pct,chapterProgress,chapterIndex,chapterTitle:(activeBook.chapters[chapterIndex]&&activeBook.chapters[chapterIndex].title)||("Chapter "+(chapterIndex+1)),lastRead:Date.now()};
+   writeStore(PROGRESS_KEY,map);
+   window.dispatchEvent(new CustomEvent("clickers:progress-updated",{detail:{book:activeBook,chapterIndex,percent:pct}}));
+  },
   toast
  };
  window.dispatchEvent(new CustomEvent("clickers:catalogue-ready",{detail:{books:books.slice()}}));
