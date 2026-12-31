@@ -70,7 +70,7 @@ if(canvas){
   const bookMesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),mats);bookMesh.castShadow=true;bookMesh.receiveShadow=true;bookMesh.userData.bookId=book.id;
   const group=new THREE.Group();group.add(bookMesh);
   const goldRule=new THREE.Mesh(new THREE.BoxGeometry(.006,height*.8,.006),brassMat);goldRule.position.set(-width*.44,0,depth/2+.012);group.add(goldRule);
-  const gap=.12,span=Math.min(5.4,count*(width+gap)),start=-span/2+width/2;
+  const gap=.25,span=Math.min(5.4,count*(width+gap)),start=-span/2+width/2;
   const x=start+index*(width+gap);
   group.position.set(x,-1.17+height/2+.025,.08);
   group.rotation.y=index%2?-.035:.045;group.rotation.z=index%3===0?-.018:0;
@@ -81,13 +81,9 @@ if(canvas){
   const list=(Array.isArray(books)?books:[]).slice(0,7);
   shelfBooks=list;
   clearBooks();
-  const span=Math.min(5.4,list.length*.58);
-  leftBookend.position.x=list.length?-span/2-.28:-2.9;rightBookend.position.x=list.length?span/2+.28:2.9;
+  const span=Math.min(5.4,list.length*.68);
+  leftBookend.position.x=list.length?-span/2-.3:-2.9;rightBookend.position.x=list.length?span/2+.3:2.9;
   list.forEach((book,index)=>buildBook(book,index,list.length));
-  if(list.length){
-   const totalWidth=Math.min(5.4,list.length*.6);
-   leftBookend.position.x=-totalWidth/2-.29;rightBookend.position.x=totalWidth/2+.29;
-  }
  };
  try{
   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"low-power"});
