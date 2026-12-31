@@ -196,7 +196,6 @@ function bookToReader(book){
  activeBook=book;readerSource="custom";activeChapter=Math.max(0,Math.min(Number(bookProgress(book).chapterIndex)||0,(book.chapters||[]).length-1));
  openCustomReader(); 
 }
-let readerSource="custom";
 function openCustomReader(){
  const reader=$("reader");reader.classList.add("open");reader.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
  const panel=document.querySelector(".reader-panel");panel.classList.remove("controls-hidden");
@@ -291,7 +290,7 @@ function playTapSound(){if(!$("ambient-sound").checked)return;const c=audio();if
 function playPaperSound(){if(!$("ambient-sound").checked)return;const c=audio();if(!c)return;c.resume();const len=Math.floor(c.sampleRate*.26),buf=c.createBuffer(1,len,c.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.8);const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();src.buffer=buf;filter.type="lowpass";filter.frequency.value=2200;gain.gain.setValueAtTime(.001,c.currentTime);gain.gain.linearRampToValueAtTime(.025,c.currentTime+.04);gain.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);src.connect(filter);filter.connect(gain);gain.connect(c.destination);src.start()}
 function openReadingControls(){
  const panel=document.querySelector(".reader-panel");panel.classList.remove("controls-hidden");clearTimeout(controlsTimer);
- controlsTimer=setTimeout(()=>{if(!$("reader-selection-menu").hidden||!$("reader-note-popover").hidden===false)return;panel.classList.add("controls-hidden")},2600)
+ controlsTimer=setTimeout(()=>{if(!$("reader-selection-menu").hidden||!$("reader-note-popover").hidden)return;panel.classList.add("controls-hidden")},2600)
 }
 function showReaderControls(){openReadingControls()}
 function selectionText(){const sel=window.getSelection();return sel?sel.toString().trim():""}
@@ -379,7 +378,7 @@ function init(){
  $("readerSave").addEventListener("click",toggleReaderBookmark);
  $("reader").addEventListener("mousemove",openReadingControls);$("reader").addEventListener("touchstart",openReadingControls,{passive:true});
  $("reader-scroll").addEventListener("scroll",()=>{if(!activeBook)return;const el=$("reader-scroll"),pct=Math.round(el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight)*100);if(readerSource==="custom"){const p=bookProgress(activeBook);if(Math.abs(Number(p.chapterProgress?.[activeChapter]??0)-pct)>8)saveCustomProgress({percent:pct})}else if(Math.abs(Number(bookProgress(activeBook).chapterProgress?.[activeChapter]??0)-pct)>8)window.CLICKERS_STORE?.setProgress?.(pct)});
- $("reader").addEventListener("click",e=>{if(e.target=== $("reader"))window.CLICKERS_STORE?.closeReader?.()});
+ $("reader").addEventListener("click",e=>{if(e.target=== $("reader"))$("closeReader").click()});
  document.addEventListener("keydown",e=>{
   if(e.key==="/"&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)){e.preventDefault();$("sanctuary-search").focus()}
   if(e.key==="Escape"){if($("streak-modal").classList.contains("open"))closeModal("streak-modal");else if($("preferences-modal").classList.contains("open"))closeModal("preferences-modal");else if($("reader").classList.contains("open"))window.CLICKERS_STORE?.closeReader?.()}
@@ -404,4 +403,4 @@ function init(){
 }
 init();
 })();
-})();
+}
