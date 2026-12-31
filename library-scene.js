@@ -116,6 +116,11 @@
    window.dispatchEvent(new CustomEvent("clickers:private-shelf-hover",{detail:{id:null}}));
   }
  });
+ const hero=host.closest(".hero-architecture");
+ hero?.addEventListener("pointerleave",()=>{
+  delete host.dataset.hoveredBook;
+  window.dispatchEvent(new CustomEvent("clickers:private-shelf-hover",{detail:{id:null}}));
+ });
  host.addEventListener("click",event=>{
   const group=event.target.closest("[data-book-id]");if(group)activateBook(group.dataset.bookId);
  });
