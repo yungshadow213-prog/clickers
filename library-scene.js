@@ -117,7 +117,7 @@ if(canvas){
     function animate(){
       raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();
       if(!prefersReduced){
-        groups.forEach(g=>{const hover=g.userData.hover;const targetScale=hover?1.045:1;g.scale.lerp(new THREE.Vector3(targetScale,targetScale,targetScale),.08);g.position.y=g.userData.baseY+Math.sin(t*.8+g.userData.phase)*.012+(hover?.035:0);g.rotation.y+=((g.userData.baseRotation+(hover?-.055:0))-g.rotation.y)*.08});
+        groups.forEach(g=>{const hover=g.userData.hover;const targetScale=hover?1.045:1;g.scale.lerp(new THREE.Vector3(targetScale,targetScale,targetScale),.08);g.position.y=g.userData.baseY+Math.sin(t*.8+g.userData.phase)*.012+(hover ? .035 : 0);g.rotation.y+=((g.userData.baseRotation+(hover?-.055:0))-g.rotation.y)*.08});
         const attr=dust.geometry.attributes.position;for(let i=0;i<dustCount;i++){let y=attr.array[i*3+1]+speeds[i]*.003;if(y>2.8)y=-1.5;attr.array[i*3+1]=y;}attr.needsUpdate=true;
         camera.position.lerp(new THREE.Vector3(targetCamera.x,targetCamera.y,targetCamera.z),.035);camera.lookAt(cameraLook);
         spot.intensity=genre==="classics"?85:genre==="fantasy"?72:genre==="mystery"?64:78;
