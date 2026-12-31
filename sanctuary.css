@@ -245,3 +245,7 @@ body.sanctuary-page :focus-visible{outline:2px solid var(--terra);outline-offset
  .oak-ledge{top:133px;height:18px}
  .ledger-metadata{margin-top:25px}
 }
+
+.profile-avatar{overflow:hidden;padding:0}
+.profile-avatar svg{display:block;width:100%;height:100%}
+@media(min-width:1121px){.sanctuary-hero{min-height:337px}}
